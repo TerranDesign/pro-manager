@@ -211,6 +211,7 @@
   .wbs-cell[data-tier="1"] .wbs-cell-actions button { color: #edf4ff; }
   /* The unnumbered top cell: centre its title and keep it clear of the add-child button */
   .wbs-cell[data-tier="1"] { justify-content: center; }
+  .wbs-cell[data-tier="1"] .wbs-editor.editable { flex: none; }
   .wbs-cell[data-tier="1"]:has(.wbs-cell-actions) .wbs-editor { padding-right: 30px; }
   .wbs-cell-actions button:hover, .wbs-cell-actions button:focus-visible { background: #758db733; opacity: 1; }
   .wbs-cell-actions .wbs-delete:hover, .wbs-cell-actions .wbs-delete:focus-visible { color: #912f43; background: #f9e3eb; }
@@ -288,6 +289,17 @@
     text-align: left;
   }
   .planner-period[data-milestone][data-label-left] .planner-bar-label { left: auto; right: calc(50% + 18px); }
+  /* Exports: a bar too short for its name carries the name beside it */
+  .planner-period[data-label-outside] .planner-bar-label {
+    inset: 50% auto auto calc(100% + 8px);
+    translate: 0 -50%;
+    overflow: visible;
+    padding: 0;
+    color: var(--planner-ink, var(--ink));
+    line-height: 1.2;
+    text-align: left;
+  }
+  .planner-period[data-label-outside][data-label-left] .planner-bar-label { left: auto; right: calc(100% + 8px); text-align: right; }
   .planner-handle { position: absolute; inset-block: -1px; width: 14px; cursor: ew-resize; }
   .planner-handle[data-edge="start"] { right: calc(100% - 4px); }
   .planner-handle[data-edge="end"] { left: calc(100% - 4px); }
@@ -303,7 +315,7 @@
   .planner-date-fields label { display: grid; gap: 5px; color: #294873; font-size: .875rem; font-weight: 680; }
   .planner-date-fields input { min-width: 0; min-height: 40px; padding: 5px 8px; border: 1px solid #a4b9d8; border-radius: 6px; background: #f7faff; color: var(--ink); }
   .planner-export .sheet-title { max-width: 980px; }
-  .planner-export .planner-timeline { --label-width: 250px; min-width: 980px; border: 1px solid #cbd9ed; }
+  .planner-export .planner-timeline { --label-width: 250px; width: max(980px, calc(var(--label-width) + var(--ticks) * var(--tick-width))); min-width: 0; border: 1px solid #cbd9ed; }
   .planner-export .planner-row:first-child { border-top: 0; }
   .planner-export .planner-meta { position: static; }
   .planner-export .planner-label { overflow-wrap: anywhere; }
@@ -419,11 +431,11 @@
   [data-look] .planner-panel { border-color: var(--planner-rule); }
   [data-look] .planner-summary { background: var(--planner-surface); padding: 11px 15px; }
   [data-look] .planner-summary strong { color: var(--planner-ink); }
-  [data-look] #planner-timeline .planner-row:first-child { background: var(--planner-calendar); }
-  [data-look] #planner-timeline .planner-tick:nth-child(even) { background: var(--planner-stripe); }
-  [data-look] #planner-timeline .planner-row:first-child .planner-tick:nth-child(even) { background: color-mix(in srgb, var(--planner-calendar) 92%, var(--planner-ink)); }
-  [data-look] #planner-timeline .planner-row:first-child .planner-meta,
-  [data-look] #planner-timeline .planner-tick { color: var(--planner-quiet); }
+  [data-look] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child { background: var(--planner-calendar); }
+  [data-look] :is(#planner-timeline, .planner-export .planner-timeline) .planner-tick:nth-child(even) { background: var(--planner-stripe); }
+  [data-look] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child .planner-tick:nth-child(even) { background: color-mix(in srgb, var(--planner-calendar) 92%, var(--planner-ink)); }
+  [data-look] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child .planner-meta,
+  [data-look] :is(#planner-timeline, .planner-export .planner-timeline) .planner-tick { color: var(--planner-quiet); }
   [data-look] #planner-add-slot:empty { display: none; }
   [data-look] :is(#planner-add-action, #add-action) { min-height: 36px; }
 
@@ -485,7 +497,7 @@
   [data-look="optical"] :is(#planner-add-action, #add-action) { background: #22566b; }
   [data-look="optical"] :is(#planner-add-action, #add-action):hover { background: #173f51; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-look] #planner-timeline .planner-row:first-child .planner-tick[data-extended] {
+    [data-look] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child .planner-tick[data-extended] {
       animation: planner-week-added 430ms cubic-bezier(.16, 1, .3, 1);
     }
     @keyframes planner-week-added {
@@ -501,10 +513,10 @@
     [data-look] .workspace-intro .workspace-title { font-size: 1.85rem; }
   }
   /* ---------- Optical Glass timeline extras ---------- */
-  [data-look="optical"] #planner-timeline .planner-row:first-child { min-height: 52px; }
-  [data-look="optical"] #planner-timeline .planner-row:first-child .planner-tick { align-items: flex-start; padding-top: 9px; }
-  [data-look="optical"] #planner-timeline .planner-period { z-index: 1; }
-  [data-look="optical"] #planner-timeline[data-today] .planner-track::after {
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child { min-height: 52px; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child .planner-tick { align-items: flex-start; padding-top: 9px; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period { z-index: 1; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline)[data-today] .planner-track::after {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -514,7 +526,7 @@
     background: var(--today-line);
     pointer-events: none;
   }
-  [data-look="optical"] #planner-timeline[data-today] .planner-row:first-child .planner-track::before {
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline)[data-today] .planner-row:first-child .planner-track::before {
     content: "Today";
     position: absolute;
     z-index: 1;
@@ -532,8 +544,8 @@
     pointer-events: none;
   }
   /* One-day rows become milestone markers */
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone] { background: none; border-color: transparent; box-shadow: none; }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone]::before {
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone] { background: none; border-color: transparent; box-shadow: none; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone]::before {
     content: "";
     position: absolute;
     inset: auto;
@@ -548,13 +560,13 @@
     border-radius: 3px;
     background: var(--phase-fill);
   }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone] .planner-handle { width: 10px; }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone] .planner-handle[data-edge="start"] { right: calc(50% + 11px); }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone] .planner-handle[data-edge="end"] { left: calc(50% + 11px); }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone]:not(:hover):not(:focus-visible):not([data-dragging]) .planner-handle::after { opacity: 0; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone] .planner-handle { width: 10px; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone] .planner-handle[data-edge="start"] { right: calc(50% + 11px); }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone] .planner-handle[data-edge="end"] { left: calc(50% + 11px); }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone]:not(:hover):not(:focus-visible):not([data-dragging]) .planner-handle::after { opacity: 0; }
 
   @media (max-width: 620px) {
-    [data-look="optical"] #planner-timeline .planner-row:first-child { min-height: 64px; }
+    [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child { min-height: 64px; }
   }
   /* ---------- All looks: header text labels are hidden unless a look shows them ---------- */
   .action-text { display: none; }
@@ -577,11 +589,11 @@
   [data-look="optical"] .planner-label { font-weight: 600; }
   [data-look="optical"] dialog h2 { font-weight: 600; letter-spacing: -.02em; }
   [data-look="optical"] .tool-cluster { background: #f6fcffcc; border-color: #ffffff; box-shadow: 0 4px 14px #2444581c, inset 0 1px 0 #fff; }
-  [data-look="optical"] #canvas-workspace .note { box-shadow: inset 0 1px 0 #fff, 0 6px 16px -6px #24445830; }
+  [data-look="optical"] :is(#canvas-workspace, .export-sheet) .note { box-shadow: inset 0 1px 0 #fff, 0 6px 16px -6px #24445830; }
   /* WBS cells: opaque, lit through the edge like solid glass. A rim catches light at the top-left
      and bottom-right corners, a soft glow sits just inside the border, and a tinted shadow grounds it.
      No highlight band across the top. */
-  [data-look="optical"] #wbs-workspace .wbs-cell {
+  [data-look="optical"] :is(#wbs-workspace, .wbs-export) .wbs-cell {
     box-shadow:
       inset 0 0 0 1px hsl(var(--branch-hue) 70% 99% / .55),
       inset 0 0 10px 1px hsl(var(--branch-hue) 80% 99% / .55),
@@ -589,7 +601,7 @@
       0 1px 2px hsl(var(--branch-hue) 40% 25% / .12),
       0 10px 22px -12px hsl(var(--branch-hue) 45% 22% / .38);
   }
-  [data-look="optical"] #wbs-workspace .wbs-cell::before {
+  [data-look="optical"] :is(#wbs-workspace, .wbs-export) .wbs-cell::before {
     content: "";
     position: absolute;
     inset: -1px;
@@ -601,7 +613,7 @@
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     pointer-events: none;
   }
-  [data-look="optical"] #wbs-workspace .wbs-cell[data-tier="1"] {
+  [data-look="optical"] :is(#wbs-workspace, .wbs-export) .wbs-cell[data-tier="1"] {
     box-shadow:
       inset 0 0 0 1px #ffffff1f,
       inset 0 0 14px 1px #9fd6e324,
@@ -609,16 +621,16 @@
       0 1px 2px #0d2a3626,
       0 12px 26px -12px #0d2a3680;
   }
-  [data-look="optical"] #wbs-workspace .wbs-cell[data-tier="1"]::before {
+  [data-look="optical"] :is(#wbs-workspace, .wbs-export) .wbs-cell[data-tier="1"]::before {
     background: linear-gradient(135deg, #ffffffb3 0%, #ffffff40 18%, #fff0 40%, #fff0 66%, #ffffff33 88%, #ffffff8c 100%);
   }
-  [data-look="optical"] #canvas-workspace .note { background: #ffffffd9; border-color: #fff; border-radius: 12px; }
+  [data-look="optical"] :is(#canvas-workspace, .export-sheet) .note { background: #ffffffd9; border-color: #fff; border-radius: 12px; }
   @supports (backdrop-filter: blur(1px)) {
-    [data-look="optical"] #canvas-workspace .note { background: #ffffffb3; backdrop-filter: blur(8px) saturate(130%); }
+    [data-look="optical"] :is(#canvas-workspace, .export-sheet) .note { background: #ffffffb3; backdrop-filter: blur(8px) saturate(130%); }
   }
-  [data-look="optical"] #canvas-workspace .note.selected { border-color: #22566b; }
-  [data-look="optical"] #wbs-workspace .wbs-cell { border-radius: 14px; }
-  [data-look="optical"] #wbs-workspace .wbs-cell[data-tier="1"] { background: #22566b; border-color: #22566b; }
+  [data-look="optical"] :is(#canvas-workspace, .export-sheet) .note.selected { border-color: #22566b; }
+  [data-look="optical"] :is(#wbs-workspace, .wbs-export) .wbs-cell { border-radius: 14px; }
+  [data-look="optical"] :is(#wbs-workspace, .wbs-export) .wbs-cell[data-tier="1"] { background: #22566b; border-color: #22566b; }
 
   /* ---------- Optical Glass polish ---------- */
   .inline-icon { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.17em; margin-inline: -.05em; stroke-width: 2; }
@@ -633,17 +645,26 @@
   [data-look="optical"] #font-size { width: 74px; }
   [data-look="optical"] .wbs-instructions .inline-icon { color: var(--optical-accent); }
   /* Intro, the same three roles on every tool, sized by importance:
-     tool title (2.45rem / 600) > project name (1.375rem / 500, editable) > hint (.875rem / 400, muted, only where needed) */
+     project or business name (2.45rem / 600, editable) > tool name (1rem / 600, quiet) > hint (.875rem / 400, muted, only where needed) */
   [data-look="optical"] .workspace-intro .title-field input {
-    max-width: min(475px, 100%);
+    max-width: min(900px, 100%);
     margin-left: -7px;
-    font-size: 1.375rem;
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -.012em;
+    padding-block: 0 2px;
+    font-size: 2.45rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -.025em;
   }
-  [data-look="optical"] .workspace-intro .title-field input::placeholder { font-weight: 400; color: #4d6b7b; }
-  [data-look="optical"] .workspace-intro .project { margin-top: 10px; min-height: 40px; }
+  [data-look="optical"] .workspace-intro .title-field input::placeholder { font-weight: 500; color: #6a8796; }
+  [data-look="optical"] .workspace-intro .project { margin-top: 0; min-height: 48px; }
+  [data-look="optical"] .workspace-intro .workspace-title {
+    margin: 4px 0 0;
+    color: var(--planner-quiet);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
   [data-look="optical"] .workspace-intro .status { font-size: .8rem; }
   [data-look="optical"] .workspace-intro .intro-hint {
     flex: none;
@@ -655,27 +676,55 @@
     line-height: 1.5;
     text-wrap: pretty;
   }
+  /* Exports (PNG and print) carry the page's look: same soft field, same title order, same panels */
+  [data-look="optical"] .export-sheet {
+    padding: 40px 44px 36px;
+    background-color: var(--planner-page);
+    background-image:
+      linear-gradient(118deg, transparent 27%, #71afb65e 41%, #a8cbd870 45%, transparent 58%),
+      radial-gradient(ellipse at 87% 4%, #c3dedf 0%, transparent 58%),
+      radial-gradient(ellipse at 12% 2%, #c4d2ec 0%, transparent 58%);
+    color: var(--planner-ink);
+  }
+  [data-look="optical"] .export-sheet .sheet-title { margin: 0; color: var(--planner-ink); font-size: 36px; font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
+  [data-look="optical"] .export-sheet .sheet-app-name { margin: 6px 0 26px; color: var(--planner-quiet); font-size: 15px; font-weight: 600; }
+  [data-look="optical"] .planner-export .planner-timeline { overflow: hidden; border-color: var(--planner-rule); border-radius: 12px; background: var(--planner-surface); box-shadow: 0 8px 26px -10px #24445824; }
+  @media print {
+    [data-look="optical"] .export-sheet { padding: 24px 28px; }
+  }
+  /* WBS: the how-to line sits in the right column under View example, beside the title block */
+  @media (min-width: 741px) {
+    [data-look="optical"] .wbs-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: start; }
+    [data-look="optical"] .wbs-intro .project { display: contents; }
+    [data-look="optical"] .wbs-intro .title-field { grid-area: 1 / 1; min-height: 48px; }
+    [data-look="optical"] .wbs-intro .workspace-title { grid-area: 2 / 1; }
+    [data-look="optical"] .wbs-intro .wbs-intro-actions { grid-area: 1 / 2; justify-content: flex-end; align-self: center; }
+    [data-look="optical"] .wbs-intro .wbs-instructions { grid-area: 2 / 2; justify-self: end; max-width: 46ch; margin-top: 6px; text-align: right; font-size: .8125rem; text-wrap: balance; }
+  }
+  @media (max-width: 740px) {
+    [data-look="optical"] .workspace-intro .title-field input { font-size: 1.85rem; }
+    [data-look="optical"] .workspace-intro .workspace-title { font-size: .9375rem; }
+  }
   @media (max-width: 620px) {
     [data-look="optical"] .workspace-intro .title-field { flex-basis: 100%; }
-    [data-look="optical"] .workspace-intro .title-field input { font-size: 1.125rem; }
   }
   /* Timeline bars: a light top sheen, resize grips only when the bar is in use */
-  [data-look="optical"] #planner-timeline .planner-meta { z-index: 3; }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone] .planner-bar-label { color: var(--planner-ink); }
-  [data-look="optical"] #planner-timeline .planner-period {
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-meta { z-index: 3; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone] .planner-bar-label { color: var(--planner-ink); }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period {
     --bar-height: 38px;
     border-radius: 9px;
     background-image: linear-gradient(180deg, #ffffffa6, #ffffff1f 55%, transparent);
     box-shadow: inset 0 1px 0 #ffffffd9, 0 2px 6px -2px hsl(var(--branch-hue) 40% 35% / .35);
     transition: box-shadow .18s cubic-bezier(.16, 1, .3, 1);
   }
-  [data-look="optical"] #planner-timeline .planner-period:hover,
-  [data-look="optical"] #planner-timeline .planner-period[data-dragging] { box-shadow: inset 0 1px 0 #ffffffd9, 0 6px 14px -4px hsl(var(--branch-hue) 40% 30% / .4); }
-  [data-look="optical"] #planner-timeline .planner-period:not(:hover):not(:focus-visible):not([data-dragging]) .planner-handle::after { opacity: 0; }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone] { box-shadow: none; }
-  [data-look="optical"] #planner-timeline .planner-period[data-milestone]::before { background-image: linear-gradient(135deg, #ffffffa6, transparent 60%); box-shadow: 0 3px 8px -3px hsl(var(--branch-hue) 40% 30% / .45); }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period:hover,
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-dragging] { box-shadow: inset 0 1px 0 #ffffffd9, 0 6px 14px -4px hsl(var(--branch-hue) 40% 30% / .4); }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period:not(:hover):not(:focus-visible):not([data-dragging]) .planner-handle::after { opacity: 0; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone] { box-shadow: none; }
+  [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period[data-milestone]::before { background-image: linear-gradient(135deg, #ffffffa6, transparent 60%); box-shadow: 0 3px 8px -3px hsl(var(--branch-hue) 40% 30% / .45); }
   @media (prefers-reduced-motion: reduce) {
-    [data-look="optical"] #planner-timeline .planner-period { transition: none; }
+    [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period { transition: none; }
   }
   /* Phone header: Add and file tools share a row; formatting scrolls on one line */
   @media (max-width: 740px) {
@@ -689,7 +738,7 @@
     body[data-look] { background: #fff !important; }
   }
   @media (forced-colors: active) {
-    [data-look="optical"] #planner-timeline .planner-period { border: 1px solid CanvasText; }
+    [data-look="optical"] :is(#planner-timeline, .planner-export .planner-timeline) .planner-period { border: 1px solid CanvasText; }
   }
   @page { size: A4 landscape; margin: 9mm; }
   @media print {
@@ -791,7 +840,6 @@
 
 <main class="workspace" id="canvas-workspace">
   <div class="workspace-intro">
-    <h1 class="workspace-title">The Value Proposition Canvas</h1>
     <div class="project">
       <div class="title-field">
         <input id="canvas-title" type="text" aria-label="Canvas name" placeholder="Name your project or company" maxlength="120" spellcheck="false">
@@ -807,6 +855,7 @@
         </label>
       </div>
     </div>
+    <h1 class="workspace-title">The Value Proposition Canvas</h1>
   </div>
 
   <div class="stage" id="stage">
@@ -866,7 +915,6 @@
 
 <main class="workspace" id="wbs-workspace" hidden>
   <div class="workspace-intro wbs-intro">
-    <h1 class="workspace-title">Work Breakdown Structure</h1>
     <div class="project">
       <div class="title-field">
         <input id="wbs-title" type="text" aria-label="Project name" placeholder="Name your project" maxlength="120" spellcheck="false">
@@ -883,6 +931,7 @@
         </label>
       </div>
     </div>
+    <h1 class="workspace-title">Work Breakdown Structure</h1>
     <p class="intro-hint wbs-instructions">Click a cell to edit it. Use <svg class="icon inline-icon" role="img" aria-label="Add child"><use href="#i-child"/></svg> to add a child, <svg class="icon inline-icon" role="img" aria-label="Add sibling"><use href="#i-sibling"/></svg> to add a sibling, or <svg class="icon inline-icon" role="img" aria-label="Remove"><use href="#i-x"/></svg> to remove a branch.</p>
   </div>
   <p class="wbs-overflow" id="wbs-overflow" hidden>Scroll sideways to see every branch.</p>
@@ -893,7 +942,6 @@
 
 <main class="workspace" id="planner-workspace" hidden>
   <div class="workspace-intro planner-intro">
-    <h1 class="workspace-title">Project Milestone Planner</h1>
     <div class="project">
       <div class="title-field">
         <input id="planner-title" type="text" aria-label="Project name" placeholder="Name your project" maxlength="120" spellcheck="false">
@@ -911,6 +959,7 @@
         <div id="planner-add-slot" hidden></div>
       </div>
     </div>
+    <h1 class="workspace-title">Project Milestone Planner</h1>
   </div>
   <section class="planner-panel" aria-label="Project timeline">
     <div class="planner-summary">
@@ -2370,7 +2419,8 @@
     const heading = document.createElement('h1');
     heading.className = 'sheet-title';
     heading.textContent = tool.name();
-    sheet.append(appName, heading);
+    // As on the page: the project or business name leads, the tool name sits underneath.
+    sheet.append(heading, appName);
     if (toolId === 'milestones') {
       sheet.classList.add('planner-export');
       const timeline = document.createElement('div');
@@ -2378,6 +2428,7 @@
       populatePlanner(timeline, plannerRows, plannerBounds(plannerRows, plannerView, 8), false);
       sheet.append(timeline);
       document.body.append(sheet);
+      fitPlannerExport(timeline);
       return sheet;
     }
     if (toolId === 'wbs') {
@@ -2420,6 +2471,173 @@
     sheet.style.setProperty('--shape', copy.style.getPropertyValue('--shape'));
     sheet.style.setProperty('--gap', '78px');
     return sheet;
+  }
+
+  // The exported plan widens its weeks so bars can show their whole names, up to a cap that keeps the
+  // image a sensible shape. A bar still too short for its name gets the name beside it, like a milestone.
+  function fitPlannerExport(timeline) {
+    const maxTick = 170;
+    const bars = () => $$('.planner-period:not([data-milestone])', timeline).filter(bar => $('.planner-bar-label', bar).textContent);
+    const clipped = label => label.scrollWidth > label.clientWidth;
+    const overflow = label => clipped(label) ? (label.scrollWidth + 2) / Math.max(1, label.clientWidth) : 1;
+    let tick = parseFloat(getComputedStyle(timeline).getPropertyValue('--tick-width')) || 86;
+    for (let pass = 0; pass < 4; pass++) {
+      const ratio = Math.max(1, ...bars().map(bar => overflow($('.planner-bar-label', bar))));
+      if (ratio === 1 || tick >= maxTick) break;
+      tick = Math.min(maxTick, Math.ceil(tick * ratio));
+      timeline.style.setProperty('--tick-width', tick + 'px');
+    }
+    for (const bar of bars()) {
+      const label = $('.planner-bar-label', bar);
+      if (!clipped(label)) continue;
+      bar.setAttribute('data-label-outside', '');
+      const track = bar.parentElement.getBoundingClientRect();
+      const box = bar.getBoundingClientRect();
+      if (box.right + 8 + label.scrollWidth > track.right && box.left - track.left > track.right - box.right) {
+        bar.setAttribute('data-label-left', '');
+      }
+    }
+  }
+
+  // Mirrors body[data-look="optical"]'s background so exports sit on the same soft field as the page.
+  function paintOpticalBackground(context, width, height) {
+    context.fillStyle = '#eaf3f7';
+    context.fillRect(0, 0, width, height);
+    const ellipse = (fx, fy, color) => {
+      const cx = width * fx, cy = height * fy;
+      const rx = Math.SQRT2 * Math.max(cx, width - cx), ry = Math.SQRT2 * Math.max(cy, height - cy);
+      context.save();
+      context.translate(cx, cy);
+      context.scale(1, ry / rx);
+      const gradient = context.createRadialGradient(0, 0, 0, 0, 0, rx);
+      gradient.addColorStop(0, color + 'ff');
+      gradient.addColorStop(.58, color + '00');
+      context.fillStyle = gradient;
+      context.fillRect(-rx, -rx, rx * 2, rx * 2);
+      context.restore();
+    };
+    ellipse(.12, .02, '#c4d2ec');
+    ellipse(.87, .04, '#c3dedf');
+    const angle = 118 * Math.PI / 180;
+    const dx = Math.sin(angle), dy = -Math.cos(angle);
+    const length = Math.abs(width * dx) + Math.abs(height * dy);
+    const band = context.createLinearGradient(width / 2 - dx * length / 2, height / 2 - dy * length / 2,
+      width / 2 + dx * length / 2, height / 2 + dy * length / 2);
+    band.addColorStop(.27, '#71afb600');
+    band.addColorStop(.41, '#71afb65e');
+    band.addColorStop(.45, '#a8cbd870');
+    band.addColorStop(.58, '#a8cbd800');
+    context.fillStyle = band;
+    context.fillRect(0, 0, width, height);
+  }
+
+  function shapePath(context, box, radius) {
+    context.beginPath();
+    context.roundRect(box.x + .5, box.y + .5, box.width - 1, box.height - 1, radius);
+  }
+
+  function withShadow(context, color, blur, offsetY, draw) {
+    context.save();
+    context.shadowColor = color;
+    context.shadowBlur = blur;
+    context.shadowOffsetY = offsetY;
+    draw();
+    context.restore();
+  }
+
+  // Cells, notes and bars painted with the same depth as on the page: tinted shadow, fill, edge light.
+  function paintShape(context, element, origin) {
+    const box = relativeRect(element.getBoundingClientRect(), origin);
+    const style = getComputedStyle(element);
+    const radius = parseFloat(style.borderRadius) || 0;
+    const hue = parseFloat(style.getPropertyValue('--branch-hue')) || 200;
+    const optical = document.body.dataset.look === 'optical';
+    if (element.matches('.planner-period[data-milestone]')) {
+      const marker = getComputedStyle(element, '::before');
+      const size = parseFloat(marker.width) || 19;
+      context.save();
+      context.translate(box.x + box.width / 2, box.y + box.height / 2);
+      context.rotate(Math.PI / 4);
+      context.beginPath();
+      context.roundRect(-size / 2, -size / 2, size, size, parseFloat(marker.borderTopLeftRadius) || 3);
+      withShadow(context, `hsla(${hue}, 40%, 30%, .35)`, 6, 2, () => {
+        context.fillStyle = marker.backgroundColor;
+        context.fill();
+      });
+      context.lineWidth = parseFloat(marker.borderTopWidth) || 2;
+      context.strokeStyle = marker.borderTopColor;
+      context.stroke();
+      context.restore();
+      return;
+    }
+    let fill = style.backgroundColor;
+    // Notes are frosted on screen; without the blur behind them they need to read as solid paper.
+    if (element.matches('.note')) fill = 'rgba(255, 255, 255, .94)';
+    const isRoot = element.matches('.wbs-cell[data-tier="1"]');
+    shapePath(context, box, radius);
+    if (!optical) {
+      context.fillStyle = fill;
+      context.fill();
+    } else if (element.matches('.wbs-cell')) {
+      withShadow(context, isRoot ? 'rgba(13, 42, 54, .34)' : `hsla(${hue}, 45%, 22%, .26)`, 18, 7, () => {
+        context.fillStyle = fill;
+        context.fill();
+      });
+    } else if (element.matches('.planner-period')) {
+      withShadow(context, `hsla(${hue}, 40%, 35%, .32)`, 6, 2, () => {
+        context.fillStyle = fill;
+        context.fill();
+      });
+      const sheen = context.createLinearGradient(0, box.y, 0, box.y + box.height);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, .65)');
+      sheen.addColorStop(.55, 'rgba(255, 255, 255, .12)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      context.fillStyle = sheen;
+      context.fill();
+    } else {
+      withShadow(context, 'rgba(36, 68, 88, .16)', 12, 4, () => {
+        context.fillStyle = fill;
+        context.fill();
+      });
+    }
+    context.strokeStyle = style.borderTopColor;
+    context.lineWidth = 1;
+    context.stroke();
+    if (optical && element.matches('.wbs-cell')) {
+      // The rim: light caught at the top-left and bottom-right corners, as on the page.
+      const strength = isRoot ? .7 : 1;
+      const rim = context.createLinearGradient(box.x, box.y, box.x + box.width, box.y + box.height);
+      for (const [stop, alpha] of [[0, 1], [.16, .5], [.38, 0], [.64, 0], [.9, .65], [1, 1]]) {
+        rim.addColorStop(stop, `rgba(255, 255, 255, ${alpha * strength})`);
+      }
+      context.beginPath();
+      context.roundRect(box.x + .75, box.y + .75, box.width - 1.5, box.height - 1.5, Math.max(0, radius - .75));
+      context.strokeStyle = rim;
+      context.lineWidth = 1.5;
+      context.stroke();
+    }
+  }
+
+  // The plan's frame: a soft shadow, a rounded panel and its rule-coloured edge.
+  function paintPlannerPanel(context, sheet, origin) {
+    const timeline = $('.planner-timeline', sheet);
+    const box = relativeRect(timeline.getBoundingClientRect(), origin);
+    const style = getComputedStyle(timeline);
+    const radius = parseFloat(style.borderRadius) || 0;
+    shapePath(context, box, radius);
+    withShadow(context, 'rgba(36, 68, 88, .14)', 26, 8, () => {
+      context.fillStyle = '#fff';
+      context.fill();
+    });
+    context.save();
+    shapePath(context, box, radius);
+    context.clip();
+    paintPlannerGrid(context, sheet, origin);
+    context.restore();
+    shapePath(context, box, radius);
+    context.strokeStyle = style.borderTopColor;
+    context.lineWidth = 1;
+    context.stroke();
   }
 
   function relativeRect(rect, origin) {
@@ -2566,21 +2784,15 @@
       canvas.height = Math.ceil(rect.height * scale);
       const context = canvas.getContext('2d');
       context.scale(scale, scale);
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, rect.width, rect.height);
-      if (sheet.classList.contains('planner-export')) paintPlannerGrid(context, sheet, rect);
-      for (const art of $$('.diagram-art, .fit-arrow, .wbs-links', sheet)) await paintArt(context, art, rect);
-      for (const note of $$('.note, .wbs-cell, .planner-period', sheet)) {
-        const box = relativeRect(note.getBoundingClientRect(), rect);
-        const style = getComputedStyle(note);
-        context.beginPath();
-        context.roundRect(box.x + .5, box.y + .5, box.width - 1, box.height - 1, parseFloat(style.borderRadius));
-        context.fillStyle = style.backgroundColor;
-        context.fill();
-        context.strokeStyle = style.borderTopColor;
-        context.lineWidth = 1;
-        context.stroke();
+      if (document.body.dataset.look === 'optical') {
+        paintOpticalBackground(context, rect.width, rect.height);
+      } else {
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, rect.width, rect.height);
       }
+      if (sheet.classList.contains('planner-export')) paintPlannerPanel(context, sheet, rect);
+      for (const art of $$('.diagram-art, .fit-arrow, .wbs-links', sheet)) await paintArt(context, art, rect);
+      for (const shape of $$('.note, .wbs-cell, .planner-period', sheet)) paintShape(context, shape, rect);
       const text = '.sheet-app-name, .sheet-title, .diagram-title span, .editable, .attribution, .wbs-code,' +
         ' .planner-row:first-child .planner-meta, .planner-tick, .planner-label, .planner-dates';
       for (const element of $$(text, sheet)) {
@@ -2591,7 +2803,7 @@
         if (!label.textContent) continue;
         const clip = relativeRect(label.getBoundingClientRect(), rect);
         context.save();
-        if (!label.parentElement.hasAttribute('data-milestone')) {
+        if (!label.parentElement.matches('[data-milestone], [data-label-outside]')) {
           context.beginPath();
           context.rect(clip.x, clip.y, clip.width - parseFloat(getComputedStyle(label).paddingRight), clip.height);
           context.clip();
