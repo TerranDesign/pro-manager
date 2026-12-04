@@ -212,7 +212,10 @@
   /* The unnumbered top cell: centre its title and keep it clear of the add-child button */
   .wbs-cell[data-tier="1"] { justify-content: center; }
   .wbs-cell[data-tier="1"] .wbs-editor.editable { flex: none; }
-  .wbs-cell[data-tier="1"]:has(.wbs-cell-actions) .wbs-editor { padding-right: 30px; }
+  .wbs-cell[data-tier="1"]:has(.wbs-cell-actions) .wbs-editor { padding-inline: 30px; }
+  /* Cell text is centred; a bulleted list stays left-aligned so its markers line up */
+  .wbs-cell .wbs-editor { text-align: center; }
+  .wbs-cell .wbs-editor :is(ul, ol) { text-align: left; }
   .wbs-cell-actions button:hover, .wbs-cell-actions button:focus-visible { background: #758db733; opacity: 1; }
   .wbs-cell-actions .wbs-delete:hover, .wbs-cell-actions .wbs-delete:focus-visible { color: #912f43; background: #f9e3eb; }
   .wbs-cell-actions .icon { width: 16px; height: 16px; }
