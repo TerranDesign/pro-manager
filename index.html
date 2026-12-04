@@ -209,6 +209,9 @@
   .wbs-cell[data-compact] .wbs-cell-actions { right: 3px; gap: 0; }
   .wbs-cell[data-compact] .wbs-cell-actions button { width: 23px; }
   .wbs-cell[data-tier="1"] .wbs-cell-actions button { color: #edf4ff; }
+  /* The unnumbered top cell: centre its title and keep it clear of the add-child button */
+  .wbs-cell[data-tier="1"] { justify-content: center; }
+  .wbs-cell[data-tier="1"]:has(.wbs-cell-actions) .wbs-editor { padding-right: 30px; }
   .wbs-cell-actions button:hover, .wbs-cell-actions button:focus-visible { background: #758db733; opacity: 1; }
   .wbs-cell-actions .wbs-delete:hover, .wbs-cell-actions .wbs-delete:focus-visible { color: #912f43; background: #f9e3eb; }
   .wbs-cell-actions .icon { width: 16px; height: 16px; }
@@ -1399,22 +1402,26 @@
         cell.style.setProperty('--branch-shade', shade + '%');
       }
       if (tier >= 4) cell.dataset.compact = '';
-      const label = document.createElement('span');
-      label.className = 'wbs-code';
-      label.textContent = code;
+      // The project (top) cell has no number; its branches are 1, 2, 3 and below them 1.1, 1.1.1 …
+      if (code) {
+        const label = document.createElement('span');
+        label.className = 'wbs-code';
+        label.textContent = code;
+        cell.append(label);
+      }
       const editor = document.createElement('div');
       editor.className = 'wbs-editor editable';
       editor.innerHTML = node.html;
-      cell.append(label, editor);
+      cell.append(editor);
       if (editable) {
         editor.contentEditable = 'true';
         editor.setAttribute('role', 'textbox');
         editor.setAttribute('aria-multiline', 'true');
         editor.dataset.placeholder = placeholders[tier - 1] || 'Activity detail';
-        editor.setAttribute('aria-label', code + ' ' + editor.dataset.placeholder);
+        editor.setAttribute('aria-label', (code ? code + ' ' : '') + editor.dataset.placeholder);
         const actions = document.createElement('div');
         actions.className = 'wbs-cell-actions';
-        const child = makeButton('', 'Add child under ' + code, 'child');
+        const child = makeButton('', 'Add child under ' + (code || 'the top cell'), 'child');
         child.addEventListener('click', () => addWbsCell('child', node.id));
         actions.append(child);
         if (parent) {
@@ -1434,11 +1441,11 @@
       node.children.forEach((item, index) => {
         const childHue = tier === 1 ? branchHues[index % branchHues.length] : hue;
         const childShade = tier === 2 ? subBranchShades[index % subBranchShades.length] : shade;
-        renderNode(item, node, tier + 1, code + '.' + (index + 1), childHue, childShade);
+        renderNode(item, node, tier + 1, (code ? code + '.' : '') + (index + 1), childHue, childShade);
       });
     }
 
-    renderNode(root, null, 1, '1');
+    renderNode(root, null, 1, '');
     chart.replaceChildren(fragment);
     return cells;
   }
@@ -1711,7 +1718,7 @@
     listStyle.value = list ? getComputedStyle(list).listStyleType : '';
     const zone = toolId === 'canvas' && zones.find(item => item.element.contains(activeEditor));
     $('#format-context').textContent = enabled
-      ? 'Editing ' + (wbsCell ? 'cell ' + wbsCell.code : zone.label)
+      ? 'Editing ' + (wbsCell ? (wbsCell.code ? 'cell ' + wbsCell.code : 'the top cell') : zone.label)
       : 'Select a ' + (toolId === 'wbs' ? 'cell' : 'text box') + ' to format it';
   }
 
@@ -2819,7 +2826,7 @@
   $('#add-action').addEventListener('click', () => {
     if (toolId === 'wbs') {
       const { code, parent } = wbsCells.get(wbsSelection);
-      $('#wbs-add-target').textContent = 'Selected cell ' + code;
+      $('#wbs-add-target').textContent = code ? 'Selected cell ' + code : 'Selected: the top cell';
       $('#wbs-add-sibling').disabled = !parent;
     }
     togglePopup($('#add-action'));
