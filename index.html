@@ -1642,12 +1642,17 @@
     const right = [];
     const children = [];
 
-    // Compare the occupied span on each shared row so a short branch leaves room below it.
+    // Main branches (under the top cell) each keep a column of their own, so no cell ever sits
+    // beneath a different main branch. Deeper down, a short branch may leave room below it.
     for (const child of node.children) {
       const branch = packWbsBranch(child, spacing);
       let x = 0;
-      for (let row = 0; row < Math.min(right.length, branch.left.length); row++) {
-        x = Math.max(x, right[row] + gap - branch.left[row]);
+      if (node.tier === 1 && right.length) {
+        x = Math.max(...right) + gap - Math.min(...branch.left);
+      } else {
+        for (let row = 0; row < Math.min(right.length, branch.left.length); row++) {
+          x = Math.max(x, right[row] + gap - branch.left[row]);
+        }
       }
       branch.x = x;
       children.push(branch);
@@ -1679,8 +1684,8 @@
     }
 
     const padding = 10;
-    const regular = { widths: [208, 180, 156, 136], phases: 24, siblings: 14, rows: 28 };
-    const compact = { widths: [188, 152, 140, 128], phases: 16, siblings: 12, rows: 24 };
+    const regular = { widths: [208, 180, 156, 136], phases: 40, siblings: 14, rows: 28 };
+    const compact = { widths: [188, 152, 140, 128], phases: 28, siblings: 12, rows: 24 };
     let dense = availableWidth === undefined ? chart.dataset.density === 'compact' : availableWidth < 740;
     let tree = packWbsBranch(root, dense ? compact : regular);
     if (!dense && Math.max(...tree.right) - Math.min(...tree.left) + 2 * padding > availableWidth) {
