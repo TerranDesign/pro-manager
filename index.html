@@ -3289,7 +3289,18 @@
 <script>
   // Offline support: only when served over http(s); opening the file directly skips it.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // A copy loaded by an older worker reloads once when the new one takes over, if that happens
+    // just after opening (drafts are already in local storage). Later updates wait for the next open.
+    const openedAt = Date.now();
+    const hadWorker = Boolean(navigator.serviceWorker.controller);
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadWorker || reloaded || Date.now() - openedAt > 15000) return;
+      reloaded = true;
+      location.reload();
+    });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(registration => registration.update()).catch(() => {}));
   }
 </script>
 </body>
