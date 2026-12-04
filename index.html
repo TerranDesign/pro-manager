@@ -259,6 +259,17 @@
   .planner-dates:hover, .planner-delete:hover { background: #e4edfc; }
   .planner-delete { flex: none; display: grid; place-items: center; width: 28px; height: 30px; padding: 0; }
   .planner-delete .icon { width: 15px; height: 15px; }
+  /* Row reordering: a grip at the start of each row; drag it, or focus it and use the arrow keys */
+  .planner-grip { flex: none; display: grid; place-items: center; width: 20px; height: 30px; margin-left: -6px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #435d85; opacity: .55; cursor: grab; touch-action: none; user-select: none; }
+  .planner-row:hover .planner-grip, .planner-grip:focus-visible, .planner-row[data-reordering] .planner-grip { opacity: 1; }
+  .planner-grip:hover { background: #e4edfc; }
+  .planner-grip .icon { width: 14px; height: 14px; }
+  .planner-row[data-reordering] { position: relative; z-index: 6; background: var(--planner-surface, #fff); box-shadow: 0 12px 26px -10px #1e3a5066; cursor: grabbing; }
+  .planner-row[data-reordering] .planner-grip { cursor: grabbing; }
+  .planner-timeline[data-reordering] .planner-row:not([data-reordering]) { transition: translate .2s cubic-bezier(.16, 1, .3, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    .planner-timeline[data-reordering] .planner-row:not([data-reordering]) { transition: none; }
+  }
   .planner-track { position: relative; display: grid; grid-template-columns: var(--week-columns); }
   .planner-tick { display: flex; align-items: center; padding: 4px 8px; border-left: 1px solid #dfe8f4; color: #435d85; font-size: .75rem; font-variant-numeric: tabular-nums; }
   .planner-tick:first-child { border-left-color: transparent; }
@@ -292,17 +303,6 @@
     text-align: left;
   }
   .planner-period[data-milestone][data-label-left] .planner-bar-label { left: auto; right: calc(50% + 18px); }
-  /* A bar too short for its name carries the name beside it (page and exports) */
-  .planner-period[data-label-outside] .planner-bar-label {
-    inset: 50% auto auto calc(100% + 8px);
-    translate: 0 -50%;
-    overflow: visible;
-    padding: 0;
-    color: var(--planner-ink, var(--ink));
-    line-height: 1.2;
-    text-align: left;
-  }
-  .planner-period[data-label-outside][data-label-left] .planner-bar-label { left: auto; right: calc(100% + 8px); text-align: right; }
   .planner-handle { position: absolute; inset-block: -1px; width: 14px; cursor: ew-resize; }
   .planner-handle[data-edge="start"] { right: calc(100% - 4px); }
   .planner-handle[data-edge="end"] { left: calc(100% - 4px); }
@@ -487,10 +487,10 @@
     animation: var(--path) var(--time) ease-in-out infinite alternate;
     will-change: transform;
   }
-  .optical-shapes span:nth-child(1) { --size: 44vmax; --tint: #3f8a825e; --time: 58s; --path: optical-shape-a; left: -12vmax; top: 42%; }
-  .optical-shapes span:nth-child(2) { --size: 34vmax; --round: 22%; --tint: #7a64a852; --time: 72s; --path: optical-shape-b; right: -8vmax; top: -6vmax; }
-  .optical-shapes span:nth-child(3) { --size: 28vmax; --tint: #6b58a047; --time: 53s; --path: optical-shape-c; left: 30%; bottom: -14vmax; }
-  .optical-shapes span:nth-child(4) { --size: 30vmax; --round: 24%; --tint: #4e8f7a4e; --time: 80s; --path: optical-shape-d; left: 8%; top: -10vmax; }
+  .optical-shapes span:nth-child(1) { --size: 44vmax; --tint: #3f8a8240; --time: 58s; --path: optical-shape-a; left: -12vmax; top: 42%; }
+  .optical-shapes span:nth-child(2) { --size: 34vmax; --round: 22%; --tint: #7a64a838; --time: 72s; --path: optical-shape-b; right: -8vmax; top: -6vmax; }
+  .optical-shapes span:nth-child(3) { --size: 28vmax; --tint: #6b58a030; --time: 53s; --path: optical-shape-c; left: 30%; bottom: -14vmax; }
+  .optical-shapes span:nth-child(4) { --size: 30vmax; --round: 24%; --tint: #4e8f7a36; --time: 80s; --path: optical-shape-d; left: 8%; top: -10vmax; }
   @keyframes optical-band-drift {
     from { transform: translate3d(-11vw, -3vh, 0) rotate(-4.5deg); }
     to { transform: translate3d(12vw, 4vh, 0) rotate(4.5deg); }
@@ -2247,6 +2247,9 @@
       const remove = makeButton('planner-delete', 'Remove row ' + index, 'trash');
       remove.addEventListener('click', () => removePlannerRow(row));
       meta.append(remove);
+      const grip = makeButton('planner-grip', 'Reorder row ' + index + ': drag, or use the up and down arrow keys', 'grip');
+      meta.prepend(grip);
+      bindPlannerReorder(grip, line, row);
       bar.type = 'button';
       for (const edge of ['start', 'end']) {
         const handle = document.createElement('span');
@@ -2326,6 +2329,70 @@
     plannerDatesDialog.showModal();
   }
 
+  function movePlannerRow(row, to) {
+    const from = plannerRows.indexOf(row);
+    to = Math.max(0, Math.min(plannerRows.length - 1, to));
+    if (from < 0 || to === from) return;
+    plannerRows.splice(from, 1);
+    plannerRows.splice(to, 0, row);
+    renderPlanner();
+    plannerRowControl(to, '.planner-grip')?.focus({ preventScroll: true });
+    queueSave();
+  }
+
+  // Drag a row by its grip: it follows the pointer and the rows it passes slide aside to show
+  // where it will land. The order changes on release. Arrow keys move it one place at a time.
+  function bindPlannerReorder(grip, line, row) {
+    let drag = null;
+    grip.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      movePlannerRow(row, plannerRows.indexOf(row) + (event.key === 'ArrowUp' ? -1 : 1));
+    });
+    grip.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary || drag || plannerRows.length < 2) return;
+      event.preventDefault();
+      const lines = [...plannerTimeline.children].slice(1);
+      const rects = lines.map(item => item.getBoundingClientRect());
+      const from = lines.indexOf(line);
+      drag = { pointer: event.pointerId, y: event.clientY, from, to: from, lines, rects, height: rects[from].height };
+      grip.setPointerCapture(event.pointerId);
+      line.dataset.reordering = '';
+      plannerTimeline.dataset.reordering = '';
+    });
+    grip.addEventListener('pointermove', event => {
+      if (drag?.pointer !== event.pointerId) return;
+      const { rects, from, lines, height } = drag;
+      const dy = Math.max(rects[0].top - rects[from].top, Math.min(rects.at(-1).bottom - rects[from].bottom, event.clientY - drag.y));
+      line.style.translate = '0 ' + dy + 'px';
+      const centre = rects[from].top + rects[from].height / 2 + dy;
+      let to = from;
+      rects.forEach((rect, i) => {
+        const middle = rect.top + rect.height / 2;
+        if (i < from && centre < middle) to = Math.min(to, i);
+        if (i > from && centre > middle) to = Math.max(to, i);
+      });
+      drag.to = to;
+      lines.forEach((item, i) => {
+        if (i === from) return;
+        const shift = from < i && i <= to ? -height : to <= i && i < from ? height : 0;
+        item.style.translate = shift ? '0 ' + shift + 'px' : '';
+      });
+    });
+    function finish(event) {
+      if (drag?.pointer !== event.pointerId) return;
+      const { to, lines } = drag;
+      drag = null;
+      for (const item of lines) item.style.translate = '';
+      delete line.dataset.reordering;
+      delete plannerTimeline.dataset.reordering;
+      movePlannerRow(row, to);
+    }
+    grip.addEventListener('pointerup', finish);
+    grip.addEventListener('pointercancel', finish);
+    grip.addEventListener('lostpointercapture', finish);
+  }
+
   function bindPlannerPeriod(bar, track, row, view, updatePeriod) {
     let justDragged = false;
     bar.addEventListener('click', event => {
@@ -2361,7 +2428,6 @@
         drag.end = row.end + move;
       }
       updatePeriod(drag.start, drag.end);
-      fitPlannerTimeline(plannerTimeline, false);
     });
     function finish(event, commit) {
       const drag = plannerDrag;
@@ -2545,38 +2611,20 @@
   }
 
   // The timeline (on the page and in exports) widens its weeks so bars can show their whole names, up to
-  // a cap that keeps it a sensible shape. A bar still too short for its name gets the name beside it,
-  // like a milestone. With grow false only the label placement is redone, for use mid-drag.
-  function fitPlannerTimeline(timeline, grow = true) {
+  // a cap that keeps it a sensible shape. Names stay inside their bars.
+  function fitPlannerTimeline(timeline) {
     const maxTick = 170;
-    const bars = () => $$('.planner-period:not([data-milestone])', timeline).filter(bar => $('.planner-bar-label', bar).textContent);
-    for (const bar of $$('.planner-period:not([data-milestone])', timeline)) {
-      bar.removeAttribute('data-label-outside');
-      bar.removeAttribute('data-label-left');
-    }
-    const clipped = label => label.scrollWidth > label.clientWidth;
-    const overflow = label => clipped(label) ? (label.scrollWidth + 2) / Math.max(1, label.clientWidth) : 1;
-    if (grow) {
-      timeline.style.removeProperty('--tick-width');
-      const ticks = Number(timeline.style.getPropertyValue('--ticks')) || 1;
-      const track = $('.planner-track', timeline);
-      let tick = track ? track.getBoundingClientRect().width / ticks : 86;
-      for (let pass = 0; pass < 4; pass++) {
-        const ratio = Math.max(1, ...bars().map(bar => overflow($('.planner-bar-label', bar))));
-        if (ratio === 1 || tick >= maxTick) break;
-        tick = Math.min(maxTick, Math.ceil(tick * ratio));
-        timeline.style.setProperty('--tick-width', tick + 'px');
-      }
-    }
-    for (const bar of bars()) {
-      const label = $('.planner-bar-label', bar);
-      if (!clipped(label)) continue;
-      bar.setAttribute('data-label-outside', '');
-      const track = bar.parentElement.getBoundingClientRect();
-      const box = bar.getBoundingClientRect();
-      if (box.right + 8 + label.scrollWidth > track.right && box.left - track.left > track.right - box.right) {
-        bar.setAttribute('data-label-left', '');
-      }
+    const labels = $$('.planner-period:not([data-milestone]) .planner-bar-label', timeline).filter(label => label.textContent);
+    const overflow = label => label.scrollWidth > label.clientWidth ? (label.scrollWidth + 2) / Math.max(1, label.clientWidth) : 1;
+    timeline.style.removeProperty('--tick-width');
+    const ticks = Number(timeline.style.getPropertyValue('--ticks')) || 1;
+    const track = $('.planner-track', timeline);
+    let tick = track ? track.getBoundingClientRect().width / ticks : 86;
+    for (let pass = 0; pass < 4; pass++) {
+      const ratio = Math.max(1, ...labels.map(overflow));
+      if (ratio === 1 || tick >= maxTick) break;
+      tick = Math.min(maxTick, Math.ceil(tick * ratio));
+      timeline.style.setProperty('--tick-width', tick + 'px');
     }
   }
 
@@ -2884,7 +2932,7 @@
         if (!label.textContent) continue;
         const clip = relativeRect(label.getBoundingClientRect(), rect);
         context.save();
-        if (!label.parentElement.matches('[data-milestone], [data-label-outside]')) {
+        if (!label.parentElement.matches('[data-milestone]')) {
           context.beginPath();
           context.rect(clip.x, clip.y, clip.width - parseFloat(getComputedStyle(label).paddingRight), clip.height);
           context.clip();
