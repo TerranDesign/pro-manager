@@ -446,6 +446,7 @@
   [data-look="optical"] .header-inner {
     --lens-radius: 22px;
     position: relative;
+    isolation: isolate; /* the glass layer below sits behind every header control */
     gap: 4px 8px;
     padding: 8px 14px;
     border-radius: var(--lens-radius);
@@ -455,6 +456,7 @@
     content: "";
     position: absolute;
     inset: 0;
+    z-index: -1;
     pointer-events: none;
     border: 1px solid #fff;
     border-radius: inherit;
