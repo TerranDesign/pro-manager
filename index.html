@@ -451,10 +451,47 @@
     --planner-calendar: #e1eef5;
     --planner-stripe: #f2f8fb;
     background-image:
-      linear-gradient(118deg, transparent 27%, #71afb65e 41%, #a8cbd870 45%, transparent 58%),
       radial-gradient(ellipse at 87% 4%, #c3dedf 0%, transparent 58%),
       radial-gradient(ellipse at 12% 2%, #c4d2ec 0%, transparent 56%);
-    background-size: 100% 100%, auto, auto;
+  }
+  /* The darker teal band and a deep teal haze drift very slowly behind the page, on two out-of-step
+     cycles so the movement never visibly repeats. Fixed layers, moved by transform only. */
+  body[data-look="optical"] { isolation: isolate; } /* keeps the drifting layers above the page's own background */
+  body[data-look="optical"]::before,
+  body[data-look="optical"]::after {
+    content: "";
+    position: fixed;
+    inset: -12vmax;
+    z-index: -1;
+    pointer-events: none;
+    will-change: transform;
+  }
+  body[data-look="optical"]::before {
+    background: linear-gradient(118deg, transparent 33%, #71afb65e 43%, #a8cbd870 46.5%, transparent 56%);
+    animation: optical-band-drift 46s ease-in-out infinite alternate;
+  }
+  body[data-look="optical"]::after {
+    background:
+      radial-gradient(closest-side, #5d9ea74d, transparent) 30% 70% / 52vmax 36vmax no-repeat,
+      radial-gradient(closest-side, #6fa7b03d, transparent) 74% 34% / 40vmax 30vmax no-repeat;
+    animation: optical-haze-drift 67s ease-in-out infinite alternate;
+  }
+  @keyframes optical-band-drift {
+    from { transform: translate3d(-5vw, -1.5vh, 0) rotate(-2deg); }
+    to { transform: translate3d(6vw, 2vh, 0) rotate(2.5deg); }
+  }
+  @keyframes optical-haze-drift {
+    0% { transform: translate3d(4vw, 3vh, 0) scale(1); }
+    50% { transform: translate3d(-3vw, -2vh, 0) scale(1.08); }
+    100% { transform: translate3d(-7vw, 4vh, 0) scale(.96); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body[data-look="optical"]::before,
+    body[data-look="optical"]::after { animation: none; }
+  }
+  @media print {
+    body[data-look="optical"]::before,
+    body[data-look="optical"]::after { display: none; }
   }
   [data-look="optical"] .app-header {
     background: linear-gradient(118deg, transparent 26%, #d2e8eea3 40%, #eafdfe80 43%, transparent 56%);
