@@ -289,7 +289,7 @@
     text-align: left;
   }
   .planner-period[data-milestone][data-label-left] .planner-bar-label { left: auto; right: calc(50% + 18px); }
-  /* Exports: a bar too short for its name carries the name beside it */
+  /* A bar too short for its name carries the name beside it (page and exports) */
   .planner-period[data-label-outside] .planner-bar-label {
     inset: 50% auto auto calc(100% + 8px);
     translate: 0 -50%;
@@ -1084,6 +1084,7 @@
   const plannerTitle = $('#planner-title');
   const wbsTitle = $('#wbs-title');
   const plannerScroll = $('#planner-scroll');
+  let plannerFitTimer;
   const plannerTimeline = $('#planner-timeline');
   const plannerDatesDialog = $('#planner-dates-dialog');
   const plannerStart = $('#planner-start');
@@ -2173,6 +2174,8 @@
         if (title.value !== row.title) title.value = row.title;
         wrapper.dataset.title = row.title;
         updatePeriod(row.start, row.end);
+        clearTimeout(plannerFitTimer);
+        plannerFitTimer = setTimeout(() => fitPlannerTimeline(plannerTimeline), 350);
         queueSave();
       });
       dates.addEventListener('click', () => editPlannerDates(row));
@@ -2214,6 +2217,7 @@
     $('#planner-range').textContent = plannerRangeLabel(plannerView.start, last, true);
     $('#planner-extend').disabled = last === plannerMaxDay;
     $('#planner-empty').hidden = plannerRows.length > 0;
+    fitPlannerTimeline(plannerTimeline);
   }
 
   function plannerRowControl(index, selector) {
@@ -2292,6 +2296,7 @@
         drag.end = row.end + move;
       }
       updatePeriod(drag.start, drag.end);
+      fitPlannerTimeline(plannerTimeline, false);
     });
     function finish(event, commit) {
       const drag = plannerDrag;
@@ -2305,6 +2310,7 @@
         queueSave();
       }
       updatePeriod(row.start, row.end);
+      if (drag.moved) fitPlannerTimeline(plannerTimeline);
     }
     bar.addEventListener('pointerup', event => finish(event, true));
     bar.addEventListener('pointercancel', event => finish(event, false));
@@ -2428,7 +2434,7 @@
       populatePlanner(timeline, plannerRows, plannerBounds(plannerRows, plannerView, 8), false);
       sheet.append(timeline);
       document.body.append(sheet);
-      fitPlannerExport(timeline);
+      fitPlannerTimeline(timeline);
       return sheet;
     }
     if (toolId === 'wbs') {
@@ -2473,19 +2479,29 @@
     return sheet;
   }
 
-  // The exported plan widens its weeks so bars can show their whole names, up to a cap that keeps the
-  // image a sensible shape. A bar still too short for its name gets the name beside it, like a milestone.
-  function fitPlannerExport(timeline) {
+  // The timeline (on the page and in exports) widens its weeks so bars can show their whole names, up to
+  // a cap that keeps it a sensible shape. A bar still too short for its name gets the name beside it,
+  // like a milestone. With grow false only the label placement is redone, for use mid-drag.
+  function fitPlannerTimeline(timeline, grow = true) {
     const maxTick = 170;
     const bars = () => $$('.planner-period:not([data-milestone])', timeline).filter(bar => $('.planner-bar-label', bar).textContent);
+    for (const bar of $$('.planner-period:not([data-milestone])', timeline)) {
+      bar.removeAttribute('data-label-outside');
+      bar.removeAttribute('data-label-left');
+    }
     const clipped = label => label.scrollWidth > label.clientWidth;
     const overflow = label => clipped(label) ? (label.scrollWidth + 2) / Math.max(1, label.clientWidth) : 1;
-    let tick = parseFloat(getComputedStyle(timeline).getPropertyValue('--tick-width')) || 86;
-    for (let pass = 0; pass < 4; pass++) {
-      const ratio = Math.max(1, ...bars().map(bar => overflow($('.planner-bar-label', bar))));
-      if (ratio === 1 || tick >= maxTick) break;
-      tick = Math.min(maxTick, Math.ceil(tick * ratio));
-      timeline.style.setProperty('--tick-width', tick + 'px');
+    if (grow) {
+      timeline.style.removeProperty('--tick-width');
+      const ticks = Number(timeline.style.getPropertyValue('--ticks')) || 1;
+      const track = $('.planner-track', timeline);
+      let tick = track ? track.getBoundingClientRect().width / ticks : 86;
+      for (let pass = 0; pass < 4; pass++) {
+        const ratio = Math.max(1, ...bars().map(bar => overflow($('.planner-bar-label', bar))));
+        if (ratio === 1 || tick >= maxTick) break;
+        tick = Math.min(maxTick, Math.ceil(tick * ratio));
+        timeline.style.setProperty('--tick-width', tick + 'px');
+      }
     }
     for (const bar of bars()) {
       const label = $('.planner-bar-label', bar);
@@ -3022,6 +3038,7 @@
     $('#planner-add-action').hidden = !planner;
     applyPlannerLook();
     toolbar.hidden = planner;
+    if (planner) fitPlannerTimeline(plannerTimeline);
     removeAction.hidden = planner;
     $('span', add).textContent = wbs ? 'Add cell' : 'Text box';
     add.title = wbs ? 'Add cell' : 'Add text box';
@@ -3071,11 +3088,17 @@
   wbsResize.observe(wbsStage);
   wbsResize.observe(wbsChart);
   window.addEventListener('hashchange', () => switchTool(toolFromHash()));
+  // Bar names are measured, so measure again once the web fonts have arrived.
+  document.fonts?.ready.then(() => { if (toolId === 'milestones') fitPlannerTimeline(plannerTimeline); });
   window.addEventListener('resize', () => {
     updateTitleWidth();
     scheduleLayout();
     scheduleWbsLayout();
     layoutWbsExample();
+    if (toolId === 'milestones') {
+      clearTimeout(plannerFitTimer);
+      plannerFitTimer = setTimeout(() => fitPlannerTimeline(plannerTimeline), 150);
+    }
   });
   for (const editingArea of [board, wbsChart]) {
     editingArea.addEventListener('focusin', event => {
