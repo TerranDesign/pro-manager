@@ -464,8 +464,8 @@
     inset: -18vmax;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(118deg, transparent 34%, #5fa3ab8c 43%, #98c3d19e 46.5%, transparent 55%);
-    animation: optical-band-drift 30s ease-in-out infinite alternate;
+    background: linear-gradient(118deg, transparent 34%, #62a5ad7e 43%, #9cc5d38f 46.5%, transparent 55%);
+    animation: optical-band-drift 34s ease-in-out infinite alternate;
     will-change: transform;
   }
   .optical-shapes { display: none; }
@@ -483,17 +483,17 @@
     aspect-ratio: 1;
     border-radius: var(--round, 50%);
     background: var(--tint);
-    filter: blur(clamp(26px, 3.6vmax, 60px));
+    filter: blur(clamp(28px, 4vmax, 66px));
     animation: var(--path) var(--time) ease-in-out infinite alternate;
     will-change: transform;
   }
-  .optical-shapes span:nth-child(1) { --size: 44vmax; --tint: #3f8a8270; --time: 52s; --path: optical-shape-a; left: -12vmax; top: 42%; }
-  .optical-shapes span:nth-child(2) { --size: 34vmax; --round: 22%; --tint: #7a64a860; --time: 64s; --path: optical-shape-b; right: -8vmax; top: -6vmax; }
-  .optical-shapes span:nth-child(3) { --size: 28vmax; --tint: #6b58a052; --time: 47s; --path: optical-shape-c; left: 30%; bottom: -14vmax; }
-  .optical-shapes span:nth-child(4) { --size: 30vmax; --round: 24%; --tint: #4e8f7a5c; --time: 71s; --path: optical-shape-d; left: 8%; top: -10vmax; }
+  .optical-shapes span:nth-child(1) { --size: 44vmax; --tint: #3f8a825e; --time: 58s; --path: optical-shape-a; left: -12vmax; top: 42%; }
+  .optical-shapes span:nth-child(2) { --size: 34vmax; --round: 22%; --tint: #7a64a852; --time: 72s; --path: optical-shape-b; right: -8vmax; top: -6vmax; }
+  .optical-shapes span:nth-child(3) { --size: 28vmax; --tint: #6b58a047; --time: 53s; --path: optical-shape-c; left: 30%; bottom: -14vmax; }
+  .optical-shapes span:nth-child(4) { --size: 30vmax; --round: 24%; --tint: #4e8f7a4e; --time: 80s; --path: optical-shape-d; left: 8%; top: -10vmax; }
   @keyframes optical-band-drift {
-    from { transform: translate3d(-12vw, -3vh, 0) rotate(-5deg); }
-    to { transform: translate3d(13vw, 4vh, 0) rotate(5deg); }
+    from { transform: translate3d(-11vw, -3vh, 0) rotate(-4.5deg); }
+    to { transform: translate3d(12vw, 4vh, 0) rotate(4.5deg); }
   }
   @keyframes optical-shape-a {
     from { transform: translate3d(0, 0, 0); }
