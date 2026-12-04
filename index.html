@@ -632,11 +632,33 @@
   [data-look="optical"] .add-drop { background: transparent; border: 0; box-shadow: none; padding: 0; }
   [data-look="optical"] #font-size { width: 74px; }
   [data-look="optical"] .wbs-instructions .inline-icon { color: var(--optical-accent); }
-  /* Project names: line the text up with the heading and keep the placeholder quieter than the title */
-  [data-look="optical"] .workspace-intro .title-field input { margin-left: -7px; font-weight: 500; }
+  /* Intro, the same three roles on every tool, sized by importance:
+     tool title (2.45rem / 600) > project name (1.375rem / 500, editable) > hint (.875rem / 400, muted, only where needed) */
+  [data-look="optical"] .workspace-intro .title-field input {
+    max-width: min(475px, 100%);
+    margin-left: -7px;
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -.012em;
+  }
   [data-look="optical"] .workspace-intro .title-field input::placeholder { font-weight: 400; color: #4d6b7b; }
   [data-look="optical"] .workspace-intro .project { margin-top: 10px; min-height: 40px; }
   [data-look="optical"] .workspace-intro .status { font-size: .8rem; }
+  [data-look="optical"] .workspace-intro .intro-hint {
+    flex: none;
+    min-width: 0;
+    max-width: 68ch;
+    margin: 2px 0 0;
+    color: #4d6b7b;
+    font-size: .875rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  @media (max-width: 620px) {
+    [data-look="optical"] .workspace-intro .title-field { flex-basis: 100%; }
+    [data-look="optical"] .workspace-intro .title-field input { font-size: 1.125rem; }
+  }
   /* Timeline bars: a light top sheen, resize grips only when the bar is in use */
   [data-look="optical"] #planner-timeline .planner-meta { z-index: 3; }
   [data-look="optical"] #planner-timeline .planner-period[data-milestone] .planner-bar-label { color: var(--planner-ink); }
@@ -772,7 +794,7 @@
     <h1 class="workspace-title">The Value Proposition Canvas</h1>
     <div class="project">
       <div class="title-field">
-        <input id="canvas-title" type="text" aria-label="Canvas name" placeholder="Click to name your project or company" maxlength="120" spellcheck="false">
+        <input id="canvas-title" type="text" aria-label="Canvas name" placeholder="Name your project or company" maxlength="120" spellcheck="false">
         <button type="button" id="rename-action" class="icon-button edit-title" aria-label="Rename canvas" title="Rename canvas"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
       </div>
       <div class="intro-actions">
@@ -846,7 +868,10 @@
   <div class="workspace-intro wbs-intro">
     <h1 class="workspace-title">Work Breakdown Structure</h1>
     <div class="project">
-      <p class="wbs-instructions">Click a cell to edit it. Use <svg class="icon inline-icon" role="img" aria-label="Add child"><use href="#i-child"/></svg> to add a child, <svg class="icon inline-icon" role="img" aria-label="Add sibling"><use href="#i-sibling"/></svg> to add a sibling, or <svg class="icon inline-icon" role="img" aria-label="Remove"><use href="#i-x"/></svg> to remove a branch.</p>
+      <div class="title-field">
+        <input id="wbs-title" type="text" aria-label="Project name" placeholder="Name your project" maxlength="120" spellcheck="false">
+        <button type="button" class="icon-button edit-title" aria-label="Rename project" title="Rename project"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+      </div>
       <div class="wbs-intro-actions">
         <button type="button" class="action wbs-example-action" id="wbs-example-action">View example</button>
         <div class="status" title="Drafts are kept in this browser when local storage is available"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="wbs-save-status">Draft saved</span></div>
@@ -858,6 +883,7 @@
         </label>
       </div>
     </div>
+    <p class="intro-hint wbs-instructions">Click a cell to edit it. Use <svg class="icon inline-icon" role="img" aria-label="Add child"><use href="#i-child"/></svg> to add a child, <svg class="icon inline-icon" role="img" aria-label="Add sibling"><use href="#i-sibling"/></svg> to add a sibling, or <svg class="icon inline-icon" role="img" aria-label="Remove"><use href="#i-x"/></svg> to remove a branch.</p>
   </div>
   <p class="wbs-overflow" id="wbs-overflow" hidden>Scroll sideways to see every branch.</p>
   <div class="wbs-stage" id="wbs-stage" tabindex="0" aria-label="Work breakdown chart. Scroll to view wide trees.">
@@ -870,7 +896,8 @@
     <h1 class="workspace-title">Project Milestone Planner</h1>
     <div class="project">
       <div class="title-field">
-        <input id="planner-title" type="text" aria-label="Project name" placeholder="Name your project" maxlength="120">
+        <input id="planner-title" type="text" aria-label="Project name" placeholder="Name your project" maxlength="120" spellcheck="false">
+        <button type="button" class="icon-button edit-title" aria-label="Rename project" title="Rename project"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
       </div>
       <div class="planner-intro-actions">
         <button type="button" class="action wbs-example-action" id="planner-example-action">Load example</button>
@@ -1006,6 +1033,7 @@
   const branchHues = [174, 268, 35, 213, 343, 113, 13, 53];
   const plannerWorkspace = $('#planner-workspace');
   const plannerTitle = $('#planner-title');
+  const wbsTitle = $('#wbs-title');
   const plannerScroll = $('#planner-scroll');
   const plannerTimeline = $('#planner-timeline');
   const plannerDatesDialog = $('#planner-dates-dialog');
@@ -1369,7 +1397,7 @@
         node('Checkout flow', node('Payment integration'))),
       node('Test and launch',
         node('Launch readiness', node('Launch checklist', node('Run a test order')))));
-    return { format: wbsFormat, version: 1, root };
+    return { format: wbsFormat, version: 1, title: 'Launch an online store', root };
   }
 
   function validateWbs(project) {
@@ -1395,13 +1423,16 @@
     if (toolId === 'wbs') selectEditor(null);
     wbsRoot = loadWbsNode(project.root);
     wbsSelection = wbsRoot.id;
+    // Older files have no project name; they keep using the top cell's text for exports.
+    wbsTitle.value = (typeof project.title === 'string' ? project.title : '').slice(0, wbsTitle.maxLength);
+    updateTitleWidth();
     renderWbs();
   }
 
   function readWbs() {
     syncWbs();
     const record = node => ({ html: node.html, children: node.children.map(record) });
-    return { format: wbsFormat, version: 1, root: record(wbsRoot) };
+    return { format: wbsFormat, version: 1, title: wbsTitle.value.trim(), root: record(wbsRoot) };
   }
 
   function syncWbs() {
@@ -1411,7 +1442,8 @@
   }
 
   function wbsName() {
-    return wbsCells.get(wbsRoot.id).editor.textContent.trim().replace(/\s+/g, ' ').slice(0, 120) || 'Untitled project';
+    return wbsTitle.value.trim() ||
+      wbsCells.get(wbsRoot.id).editor.textContent.trim().replace(/\s+/g, ' ').slice(0, 120) || 'Untitled project';
   }
 
   function renderWbsTree(chart, root, editable = false) {
@@ -2594,10 +2626,13 @@
     printSheet.style.zoom = Math.min(1, 1044 / $('.board, .wbs-chart, .planner-timeline', printSheet).offsetWidth, 675 / height);
   }
 
+  // Each tool's project name field hugs its text, so the rename pencil sits right after the name.
   function updateTitleWidth() {
-    const text = titleField.value || titleField.placeholder;
-    applyFont(titleMeasure, getComputedStyle(titleField));
-    titleField.style.width = Math.max(140, Math.ceil(titleMeasure.measureText(text).width + 17)) + 'px';
+    for (const field of [titleField, wbsTitle, plannerTitle]) {
+      const text = field.value || field.placeholder;
+      applyFont(titleMeasure, getComputedStyle(field));
+      field.style.width = Math.max(140, Math.ceil(titleMeasure.measureText(text).width + 17)) + 'px';
+    }
   }
 
   async function replaceProject(project, { action = 'open', targetId = toolId } = {}) {
@@ -2613,9 +2648,27 @@
       $('#replace-save').textContent = usingExample ? 'Save and use example' : creating ? 'Save and start new' : 'Save and open';
       dialog.returnValue = 'cancel';
       dialog.showModal();
-      await new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
-      if (dialog.returnValue === 'cancel') return;
-      if (dialog.returnValue === 'save-open') saveFile(tool);
+      // Current Chrome closes a form-method dialog without firing its close event, so take the
+      // choice from the button press (or Esc) directly; close stays as a fallback.
+      const choice = await new Promise(resolve => {
+        const listening = new AbortController();
+        const finish = value => {
+          listening.abort();
+          if (dialog.open) dialog.close(value);
+          resolve(value);
+        };
+        $('form', dialog).addEventListener('submit', event => {
+          event.preventDefault();
+          finish(event.submitter?.value || 'cancel');
+        }, { signal: listening.signal });
+        dialog.addEventListener('cancel', event => {
+          event.preventDefault();
+          finish('cancel');
+        }, { signal: listening.signal });
+        dialog.addEventListener('close', () => finish(dialog.returnValue || 'cancel'), { signal: listening.signal });
+      });
+      if (choice === 'cancel') return;
+      if (choice === 'save-open') saveFile(tool);
     }
     switchTool(targetId);
     if (location.hash !== '#' + targetId) location.hash = targetId;
@@ -2639,8 +2692,8 @@
       label: 'Work Breakdown Structure', unit: 'WBS', view: wbsWorkspace, status: $('#wbs-save-status'), help: $('#wbs-help'),
       format: wbsFormat, storage: wbsFormat + ':draft:1', extension: '.wbs.json', name: wbsName,
       read: readWbs, show: showWbs, validate: validateWbs, empty: emptyWbs, layout: scheduleWbsLayout,
-      hasContents: project => JSON.stringify(project.root) !== JSON.stringify(emptyWbs().root),
-      focusName: () => focusWbs(wbsRoot.id)
+      hasContents: project => Boolean(project.title) || JSON.stringify(project.root) !== JSON.stringify(emptyWbs().root),
+      focusName: () => wbsTitle.focus()
     },
     milestones: {
       label: 'Project Milestone Planner', unit: 'milestone plan', view: plannerWorkspace, status: $('#planner-save-status'), help: $('#planner-help'),
@@ -2845,17 +2898,22 @@
   for (const button of formatButtons) button.addEventListener('click', () => applyCommand(button.dataset.command));
   fontSize.addEventListener('change', () => applyCommand('fontSize', fontSize.value));
   listStyle.addEventListener('change', () => setListStyle(listStyle.value));
-  titleField.addEventListener('input', () => {
-    updateTitleWidth();
-    queueSave();
-  });
-  titleField.addEventListener('keydown', event => {
-    if (event.key === 'Enter') titleField.blur();
-  });
-  $('#rename-action').addEventListener('click', () => {
-    titleField.focus();
-    titleField.select();
-  });
+  for (const field of [titleField, wbsTitle, plannerTitle]) {
+    field.addEventListener('input', () => {
+      updateTitleWidth();
+      queueSave();
+    });
+    field.addEventListener('keydown', event => {
+      if (event.key === 'Enter') field.blur();
+    });
+  }
+  for (const button of $$('.workspace-intro .edit-title')) {
+    button.addEventListener('click', () => {
+      const field = $('input', button.closest('.title-field'));
+      field.focus();
+      field.select();
+    });
+  }
   $('#add-action').addEventListener('click', () => {
     if (toolId === 'wbs') {
       const { code, parent } = wbsCells.get(wbsSelection);
@@ -2864,7 +2922,6 @@
     }
     togglePopup($('#add-action'));
   });
-  plannerTitle.addEventListener('input', queueSave);
   // Optical Glass is fixed for now; the Appearance menus are hidden but still wired for later.
   document.fonts.ready.then(() => {
     updateTitleWidth();
