@@ -219,6 +219,18 @@
   .wbs-cell-actions button:hover, .wbs-cell-actions button:focus-visible { background: #758db733; opacity: 1; }
   .wbs-cell-actions .wbs-delete:hover, .wbs-cell-actions .wbs-delete:focus-visible { color: #912f43; background: #f9e3eb; }
   .wbs-cell-actions .icon { width: 16px; height: 16px; }
+  /* Moving a cell: drag its grip onto another cell. Middle of a cell = make it a child there;
+     its left or right edge = place it beside that cell. The whole branch comes along. */
+  .wbs-grip { position: absolute; left: 3px; top: 6px; width: 16px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #385987; opacity: .5; cursor: grab; touch-action: none; user-select: none; }
+  .wbs-cell:hover .wbs-grip, .wbs-grip:focus-visible { opacity: 1; }
+  .wbs-grip:hover { background: #758db733; }
+  .wbs-grip .icon { width: 13px; height: 13px; }
+  .wbs-cell:has(.wbs-grip) .wbs-code { margin-left: 12px; }
+  .wbs-cell[data-moving] { z-index: 8; cursor: grabbing; box-shadow: 0 18px 36px -14px #1e3a5070; }
+  .wbs-cell[data-moving] .wbs-grip { cursor: grabbing; opacity: 1; }
+  .wbs-cell[data-moving-branch] { opacity: .35; }
+  .wbs-cell[data-drop="child"] { outline: 2px solid #1f7a8c; outline-offset: 3px; }
+  .wbs-drop-marker { position: absolute; z-index: 7; width: 4px; border-radius: 2px; background: #1f7a8c; pointer-events: none; }
   .wbs-example-dialog { width: min(1030px, calc(100vw - 24px)); padding: 24px; }
   .wbs-example-dialog .wbs-stage { padding: 2px 0 10px; }
   .wbs-example-dialog .wbs-cell { min-height: 64px; }
@@ -997,7 +1009,7 @@
       </div>
     </div>
     <h1 class="workspace-title">Work Breakdown Structure</h1>
-    <p class="intro-hint wbs-instructions">Click a cell to edit it. Use <svg class="icon inline-icon" role="img" aria-label="Add child"><use href="#i-child"/></svg> to add a child, <svg class="icon inline-icon" role="img" aria-label="Add sibling"><use href="#i-sibling"/></svg> to add a sibling, or <svg class="icon inline-icon" role="img" aria-label="Remove"><use href="#i-x"/></svg> to remove a branch.</p>
+    <p class="intro-hint wbs-instructions">Click a cell to edit it. Use <svg class="icon inline-icon" role="img" aria-label="Add child"><use href="#i-child"/></svg> to add a child, <svg class="icon inline-icon" role="img" aria-label="Add sibling"><use href="#i-sibling"/></svg> to add a sibling, or <svg class="icon inline-icon" role="img" aria-label="Remove"><use href="#i-x"/></svg> to remove a branch. Drag <svg class="icon inline-icon" role="img" aria-label="Move"><use href="#i-grip"/></svg> onto another cell to move a branch.</p>
   </div>
   <p class="wbs-overflow" id="wbs-overflow" hidden>Scroll sideways to see every branch.</p>
   <div class="wbs-stage" id="wbs-stage" tabindex="0" aria-label="Work breakdown chart. Scroll to view wide trees.">
@@ -1612,6 +1624,11 @@
           actions.append(sibling, remove);
         }
         cell.append(actions);
+        if (parent) {
+          const grip = makeButton('wbs-grip', 'Move cell ' + code + ': drag onto another cell', 'grip');
+          cell.prepend(grip);
+          bindWbsMove(grip, cell, node.id);
+        }
         cell.addEventListener('click', event => {
           if (!event.target.closest('button, .wbs-editor')) editor.focus({ preventScroll: true });
         });
@@ -1838,6 +1855,117 @@
     renderWbs();
     focusWbs(added.id);
     queueSave();
+  }
+
+  function wbsContains(node, id) {
+    return node.id === id || node.children.some(child => wbsContains(child, id));
+  }
+
+  // Move a cell with everything under it. place is 'child' (last child of target), 'before' or 'after'.
+  function moveWbsCell(id, targetId, place) {
+    const { node, parent } = wbsCells.get(id);
+    const target = wbsCells.get(targetId);
+    if (!parent || !target || wbsContains(node, targetId) || (place !== 'child' && !target.parent)) return;
+    syncWbs();
+    const from = parent.children.indexOf(node);
+    parent.children.splice(from, 1);
+    if (place === 'child') target.node.children.push(node);
+    else {
+      const siblings = target.parent.children;
+      siblings.splice(siblings.indexOf(target.node) + (place === 'after' ? 1 : 0), 0, node);
+    }
+    selectEditor(null);
+    renderWbs();
+    queueSave();
+    flash('Cell moved', () => {
+      syncWbs();
+      const holder = [...wbsCells.values()].find(entry => entry.node.children.includes(node))?.node;
+      holder?.children.splice(holder.children.indexOf(node), 1);
+      parent.children.splice(from, 0, node);
+      selectEditor(null);
+      renderWbs();
+      queueSave();
+      flash('Move undone');
+    });
+  }
+
+  function bindWbsMove(grip, cell, id) {
+    let drag = null;
+    const marker = document.createElement('div');
+    marker.className = 'wbs-drop-marker';
+    function clearTarget() {
+      if (drag?.target) delete drag.target.cell.dataset.drop;
+      marker.remove();
+      if (drag) drag.target = null;
+    }
+    function pickTarget(x, y) {
+      clearTarget();
+      const hit = document.elementsFromPoint(x, y).find(element => element.matches('#wbs-chart .wbs-cell') && element !== cell);
+      if (!hit) return;
+      const targetId = hit.dataset.node;
+      const entry = wbsCells.get(targetId);
+      if (!entry || drag.branch.has(targetId)) return;
+      const box = hit.getBoundingClientRect();
+      const edge = Math.min(48, box.width * .28);
+      let place = 'child';
+      if (entry.parent && x < box.left + edge) place = 'before';
+      else if (entry.parent && x > box.right - edge) place = 'after';
+      drag.target = { cell: hit, id: targetId, place };
+      if (place === 'child') hit.dataset.drop = 'child';
+      else {
+        hit.dataset.drop = place;
+        marker.style.left = (hit.offsetLeft + (place === 'before' ? -9 : hit.offsetWidth + 5)) + 'px';
+        marker.style.top = hit.offsetTop + 'px';
+        marker.style.height = hit.offsetHeight + 'px';
+        wbsChart.append(marker);
+      }
+    }
+    function place(event) {
+      const zoom = parseFloat(wbsChart.style.zoom) || 1;
+      const dx = event.clientX - drag.x + wbsStage.scrollLeft - drag.scroll;
+      const dy = event.clientY - drag.y;
+      cell.style.translate = (dx / zoom) + 'px ' + (dy / zoom) + 'px';
+      pickTarget(event.clientX, event.clientY);
+    }
+    grip.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary || drag) return;
+      event.preventDefault();
+      const branch = new Set();
+      (function collect(node) { branch.add(node.id); node.children.forEach(collect); })(wbsCells.get(id).node);
+      drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY, scroll: wbsStage.scrollLeft, branch, moved: false, target: null };
+      grip.setPointerCapture(event.pointerId);
+    });
+    grip.addEventListener('pointermove', event => {
+      if (drag?.pointer !== event.pointerId) return;
+      if (!drag.moved) {
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
+        drag.moved = true;
+        selectEditor(null);
+        cell.dataset.moving = '';
+        for (const other of $$('.wbs-cell', wbsChart)) {
+          if (other !== cell && drag.branch.has(other.dataset.node)) other.dataset.movingBranch = '';
+        }
+      }
+      // Near a side of a wide chart, scroll so far branches can be reached.
+      const stage = wbsStage.getBoundingClientRect();
+      if (event.clientX < stage.left + 40) wbsStage.scrollLeft -= 14;
+      else if (event.clientX > stage.right - 40) wbsStage.scrollLeft += 14;
+      place(event);
+    });
+    function finish(event, commit) {
+      if (drag?.pointer !== event.pointerId) return;
+      const target = drag.target;
+      const moved = drag.moved;
+      clearTarget();
+      drag = null;
+      cell.style.translate = '';
+      delete cell.dataset.moving;
+      for (const other of $$('[data-moving-branch]', wbsChart)) delete other.dataset.movingBranch;
+      if (commit && moved && target) moveWbsCell(id, target.id, target.place);
+    }
+    grip.addEventListener('pointerup', event => finish(event, true));
+    grip.addEventListener('pointercancel', event => finish(event, false));
+    grip.addEventListener('lostpointercapture', event => finish(event, false));
   }
 
   function removeWbsCell(id = wbsSelection) {
@@ -2198,7 +2326,8 @@
     const dates = editable ? makeButton('planner-dates', 'Edit dates for row ' + index, 'calendar') : plannerText('div', 'planner-dates', '');
     const dateText = document.createElement('span');
     dates.append(dateText);
-    fields.append(title, dates);
+    // The dates are shown on the bar itself; the row header carries only the name.
+    fields.append(title);
     meta.append(fields);
     const bar = editable ? document.createElement('button') : document.createElement('div');
     bar.className = 'planner-period';
@@ -2213,7 +2342,7 @@
       bar.toggleAttribute('data-milestone', start === end);
       // Milestones near the right edge put their name on the left so it stays in view.
       bar.toggleAttribute('data-label-left', start === end && (start - view.start) / view.days > .72);
-      barLabel.textContent = row.title.trim();
+      barLabel.textContent = plannerRangeLabel(start, end);
       dateText.textContent = plannerRangeLabel(start, end, !editable);
       if (editable) {
         const name = row.title.trim() || 'row ' + index;
@@ -2577,7 +2706,7 @@
       sheet.classList.add('wbs-export');
       const copy = wbsChart.cloneNode(true);
       copy.removeAttribute('id');
-      for (const actions of $$('.wbs-cell-actions', copy)) actions.remove();
+      for (const actions of $$('.wbs-cell-actions, .wbs-grip', copy)) actions.remove();
       for (const cell of $$('.wbs-cell', copy)) cell.classList.remove('selected');
       for (const editor of $$('.wbs-editor', copy)) {
         if (!editor.textContent.trim()) editor.textContent = editor.dataset.placeholder;
@@ -3313,7 +3442,7 @@
     const outsideView = start < plannerView.start || end >= plannerView.start + plannerView.days;
     if (outsideView) plannerView = plannerBounds(plannerRows, plannerView);
     renderPlanner();
-    plannerRowControl(index, '.planner-dates').focus({ preventScroll: true });
+    plannerRowControl(index, '.planner-period').focus({ preventScroll: true });
     if (outsideView) {
       const bar = plannerRowControl(index, '.planner-period');
       const offset = bar.getBoundingClientRect().left - plannerScroll.getBoundingClientRect().left;
