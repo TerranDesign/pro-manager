@@ -255,15 +255,15 @@
   .planner-scroll { overflow: auto; scrollbar-color: #839cc1 #ecf2fb; }
   .planner-scroll:focus-visible { outline-offset: -3px; }
   .planner-timeline { --label-width: 250px; --tick-width: 86px; min-width: max(100%, calc(var(--label-width) + var(--ticks) * var(--tick-width))); }
-  .planner-row { display: grid; grid-template-columns: var(--label-width) minmax(0, 1fr); min-height: 61px; border-top: 1px solid var(--line); }
+  .planner-row { display: grid; grid-template-columns: var(--label-width) minmax(0, 1fr); min-height: 46px; border-top: 1px solid var(--line); }
   .planner-row[data-phase] { --phase-fill: hsl(var(--branch-hue) 56% 87%); --phase-border: hsl(var(--branch-hue) 32% 50%); }
   .planner-row:first-child { min-height: 40px; background: #edf3fc; }
-  .planner-meta { position: sticky; left: 0; z-index: 1; display: flex; align-items: center; gap: 4px; background: #f7faff; border-right: 1px solid #cbd9ed; padding: 6px 9px 6px 12px; min-width: 0; }
+  .planner-meta { position: sticky; left: 0; z-index: 1; display: flex; align-items: center; gap: 4px; background: #f7faff; border-right: 1px solid #cbd9ed; padding: 3px 9px 3px 12px; min-width: 0; }
   .planner-row:first-child .planner-meta { background: inherit; color: #294873; font-size: .8rem; font-weight: 720; }
   .planner-row[data-phase] .planner-meta { background: var(--phase-fill); border-right-color: var(--phase-border); }
   .planner-fields { flex: 1; min-width: 0; }
   .planner-label-wrap { display: grid; }
-  .planner-label, .planner-label-wrap::after { grid-area: 1 / 1; min-width: 0; padding: 3px 4px; border: 1px solid transparent; color: var(--ink); font-size: .875rem; font-weight: 680; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .planner-label, .planner-label-wrap::after { grid-area: 1 / 1; min-width: 0; padding: 3px 4px; border: 1px solid transparent; color: var(--ink); font-size: 1rem; font-weight: 680; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; }
   .planner-label-wrap::after { visibility: hidden; content: attr(data-title) " "; }
   textarea.planner-label { width: 100%; min-height: 0; resize: none; overflow: hidden; border-radius: 4px; background: transparent; font-family: inherit; }
   .planner-label::placeholder { color: var(--muted); opacity: 1; }
@@ -273,6 +273,12 @@
   .planner-dates .icon { width: 13px; height: 13px; }
   .planner-dates:hover, .planner-delete:hover { background: #e4edfc; }
   .planner-delete { flex: none; display: grid; place-items: center; width: 28px; height: 30px; padding: 0; }
+  /* Add row: a boxed plus at the end of the header cell, above the row titles */
+  .planner-head-label { flex: 1; min-width: 0; }
+  .planner-add-row { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid #9fb3d2; border-radius: 7px; background: #ffffffc4; color: #22566b; cursor: pointer; box-shadow: 0 1px 2px #1f35561f; }
+  .planner-add-row:hover { background: #fff; border-color: #22566b; }
+  .planner-add-row:focus-visible { outline: 2px solid #22566b; outline-offset: 2px; }
+  .planner-add-row .icon { width: 16px; height: 16px; stroke-width: 2.2; }
   .planner-delete .icon { width: 15px; height: 15px; }
   /* Row reordering: a grip at the start of each row; drag it, or focus it and use the arrow keys */
   .planner-grip { flex: none; display: grid; place-items: center; width: 20px; height: 30px; margin-left: -6px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #435d85; opacity: .55; cursor: grab; touch-action: none; user-select: none; }
@@ -293,7 +299,7 @@
   .planner-period { position: absolute; inset-block: 50% auto; left: var(--start); width: var(--duration); min-width: 2px; height: 28px; transform: translateY(-50%); touch-action: pan-y; padding: 0; border: 1px solid var(--phase-border); border-radius: 5px; background: var(--phase-fill); color: hsl(var(--branch-hue) 44% 34%); cursor: grab; }
   .planner-period:hover, .planner-period:focus-visible { border-color: currentColor; }
   .planner-period[data-dragging] { background: hsl(var(--branch-hue) 54% 79%); border-color: currentColor; cursor: grabbing; touch-action: none; }
-  .planner-period { --bar-height: 32px; height: var(--bar-height); }
+  .planner-period { --bar-height: 30px; height: var(--bar-height); }
   .planner-bar-label {
     position: absolute;
     inset: 0;
@@ -339,6 +345,8 @@
   .planner-export .planner-label { overflow-wrap: anywhere; }
   .planner-export .planner-period { pointer-events: none; }
   @media (max-width: 620px) {
+    /* The label column is narrow on phones: titles keep the smaller size there */
+    .planner-label, .planner-label-wrap::after { font-size: .875rem; }
     .planner-intro .title-field { flex-basis: 100%; }
     .workspace-intro .title-field input { width: 100%; }
     .planner-timeline { --label-width: clamp(122px, 39vw, 190px); --tick-width: 74px; }
@@ -949,7 +957,7 @@
               <path d="M2 2H498V250H250Z" fill="#f3f6fe"/>
               <path d="M2 498H498V250H250Z" fill="#eaf1fd"/>
               <path d="M2 2 250 250 2 498m248-248h248" fill="none" stroke="#92a8d7" stroke-width="1.3"/>
-              <rect x="2" y="2" width="496" height="496" fill="none" stroke="#5576b5" stroke-width="2.1"/>
+              <rect x="2" y="2" width="496" height="496" fill="none" stroke="#5576b5" stroke-width="3.4"/>
               <g fill="none" stroke="#5076b9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity=".23">
                 <g transform="translate(87 297)"><rect x="1" y="-8" width="31" height="24" rx="3"/><path d="M12-8V2l4.5-3 4.5 3V-8M-5 24h13l6 3h9c2.5 0 3 3.5.5 4l-10 2m.5-6 10-5c3-1.5 5.5 1 3.5 3l-10 9c-1.2 1-2.5 1.5-4 1.5L-1 33m-8-10h6v12h-6Z"/></g>
                 <g transform="translate(386 170)"><path d="M0 39h48M5 39V30h6v9m6 0V22h6v17m6 0V15h6v24m6 0V8h6v31M4 22 21 9l8 3L44 0m-9 0h9v8"/></g>
@@ -975,7 +983,7 @@
               <path d="M250 250 374 35.22A248 248 0 0 1 374 464.78Z" fill="#e9f5f0"/>
               <path d="M250 250 374 464.78A248 248 0 0 1 2 250Z" fill="#edf7f3"/>
               <path d="M2 250h248l124-214.78M250 250l124 214.78" fill="none" stroke="#89b1a6" stroke-width="1.3"/>
-              <circle cx="250" cy="250" r="248" fill="none" stroke="#558f7f" stroke-width="2.1"/>
+              <circle cx="250" cy="250" r="248" fill="none" stroke="#558f7f" stroke-width="3.4"/>
               <g fill="none" stroke="#548d80" stroke-width="2.1" opacity=".26" stroke-linecap="round" stroke-linejoin="round">
                 <g transform="translate(202 163)"><circle cx="23" cy="23" r="22"/><path d="M11 26a13 13 0 0 0 24 0m-24-9q3-5 6 0m12 0q3-5 6 0"/></g>
                 <g transform="translate(202 389)"><circle cx="23" cy="23" r="22"/><path d="M13 18q3 5 6 0m8 0q3 5 6 0M11 13l8 2m8 0 8-2M11 33l4-7 4 7 4-7 4 7 4-7 4 7"/></g>
@@ -2381,7 +2389,12 @@
     track.append(ticks);
     line.append(meta, track);
     if (!row) {
-      meta.textContent = 'Task, phase, or milestone';
+      meta.append(plannerText('span', 'planner-head-label', 'Task, phase, or milestone'));
+      if (editable) {
+        const add = makeButton('planner-add-row', 'Add row', 'plus');
+        add.addEventListener('click', addPlannerRow);
+        meta.append(add);
+      }
       return line;
     }
     line.dataset.phase = '';
@@ -2475,7 +2488,7 @@
     timeline.toggleAttribute('data-today', showToday);
     if (showToday) timeline.style.setProperty('--today', 100 * (today - view.start + .5) / view.days + '%');
     const content = document.createDocumentFragment();
-    content.append(buildPlannerRow(view));
+    content.append(buildPlannerRow(view, null, 0, editable));
     rows.forEach((row, index) => content.append(buildPlannerRow(view, row, index + 1, editable)));
     timeline.replaceChildren(content);
   }
@@ -3426,7 +3439,7 @@
     $('#wbs-add-choices').hidden = !wbs;
     const add = $('#add-action');
     add.hidden = planner;
-    $('#planner-add-action').hidden = !planner;
+    $('#planner-add-action').hidden = true;
     applyPlannerLook();
     toolbar.hidden = planner;
     if (planner) fitPlannerTimeline(plannerTimeline);
