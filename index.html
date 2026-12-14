@@ -174,9 +174,10 @@
     dialog[open] { animation: rise-in .24s cubic-bezier(.16, 1, .3, 1); }
     dialog[open]::backdrop { animation: fade-in .2s ease-out; }
     .toast:not([hidden]) { animation: rise-in .22s cubic-bezier(.16, 1, .3, 1); }
-    .tool-nav a[aria-current="page"] { view-transition-name: active-tool; }
-    ::view-transition-group(active-tool) { animation-duration: .34s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
-    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+    .app-header { view-transition-name: app-header; }
+    ::view-transition-group(app-header), ::view-transition-old(app-header), ::view-transition-new(app-header) { animation: none; }
+    ::view-transition-old(app-header) { display: none; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
   }
   @media (prefers-reduced-motion: reduce) {
     dialog[open], .toast:not([hidden]) { animation: fade-in .15s ease-out; }
@@ -247,6 +248,10 @@
   .wbs-cell[data-moving] .wbs-grip { cursor: grabbing; opacity: 1; }
   .wbs-cell[data-moving-branch] { opacity: .35; }
   .wbs-cell[data-drop="child"] { outline: 2px solid #1f7a8c; outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wbs-cell { transition: translate .26s cubic-bezier(.16, 1, .3, 1); }
+    .wbs-cell[data-moving] { transition: none; }
+  }
   .wbs-drop-marker { position: absolute; z-index: 7; width: 4px; border-radius: 2px; background: #1f7a8c; pointer-events: none; }
   .wbs-example-dialog { width: min(1030px, calc(100vw - 24px)); padding: 24px; }
   .wbs-example-dialog .wbs-stage { padding: 2px 0 10px; }
@@ -1759,7 +1764,10 @@
 
   // The tree is rebuilt on every change, so each cell is played back from its old position.
   // Connecting lines fade in rather than stretch. Reduced motion: only new cells fade in.
+  let wbsDropFrom = null;
   function glideWbs(before) {
+    if (wbsDropFrom) before.set(wbsDropFrom.id, wbsDropFrom.rect);
+    wbsDropFrom = null;
     for (const cell of $$('.wbs-cell', wbsChart)) {
       const old = before.get(cell.dataset.node);
       if (!old) {
@@ -1773,9 +1781,21 @@
       if (Math.abs(dx) + Math.abs(dy) < 1) continue;
       cell.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 380, easing: settle });
     }
-    if (!reduceMotion.matches) {
-      for (const links of $$('.wbs-links', wbsChart.parentElement)) links.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
-    }
+    followWbsLinks();
+  }
+
+  // Redraw the connecting lines each frame while any cell is being dragged or is still moving,
+  // so the lines stay attached to the cells instead of jumping or disappearing.
+  let wbsLinkFrame = 0;
+  function followWbsLinks() {
+    if (wbsLinkFrame) return;
+    const tick = () => {
+      drawWbsLinks(wbsChart);
+      const busy = $('.wbs-cell[data-moving]', wbsChart) || $$('.wbs-cell', wbsChart).some(cell =>
+        cell.getAnimations().some(animation => animation.playState === 'running' && animation.effect?.getComputedTiming().endTime !== Infinity));
+      wbsLinkFrame = busy ? requestAnimationFrame(tick) : 0;
+    };
+    wbsLinkFrame = requestAnimationFrame(tick);
   }
 
   function packWbsBranch(node, spacing) {
@@ -2030,24 +2050,40 @@
     });
     const marker = document.createElement('div');
     marker.className = 'wbs-drop-marker';
+    function makeRoom(targetId, shift) {
+      const zoom = parseFloat(wbsChart.style.zoom) || 1;
+      (function each(node) {
+        if (drag.branch.has(node.id)) return;
+        const other = $('.wbs-cell[data-node="' + node.id + '"]', wbsChart);
+        if (other) other.style.translate = shift ? (shift / zoom) + 'px 0' : '';
+        node.children.forEach(each);
+      })(wbsCells.get(targetId).node);
+    }
     function clearTarget() {
-      if (drag?.target) delete drag.target.cell.dataset.drop;
+      if (drag?.target) {
+        delete drag.target.cell.dataset.drop;
+        if (drag.target.place !== 'child') makeRoom(drag.target.id, 0);
+      }
       marker.remove();
       if (drag) drag.target = null;
     }
     function pickTarget(x, y) {
-      clearTarget();
       const hit = document.elementsFromPoint(x, y).find(element => element.matches('#wbs-chart .wbs-cell') && element !== cell);
-      if (!hit) return;
+      const entry = hit && wbsCells.get(hit.dataset.node);
+      if (!entry || drag.branch.has(hit.dataset.node)) {
+        clearTarget();
+        return;
+      }
       const targetId = hit.dataset.node;
-      const entry = wbsCells.get(targetId);
-      if (!entry || drag.branch.has(targetId)) return;
       const box = hit.getBoundingClientRect();
       const edge = Math.min(48, box.width * .28);
       let place = 'child';
       if (entry.parent && x < box.left + edge) place = 'before';
       else if (entry.parent && x > box.right - edge) place = 'after';
+      if (drag.target?.id === targetId && drag.target.place === place) return;
+      clearTarget();
       drag.target = { cell: hit, id: targetId, place };
+      if (place !== 'child') makeRoom(targetId, place === 'before' ? 16 : -16);
       if (place === 'child') hit.dataset.drop = 'child';
       else {
         hit.dataset.drop = place;
@@ -2063,6 +2099,7 @@
       const dy = event.clientY - drag.y;
       cell.style.translate = (dx / zoom) + 'px ' + (dy / zoom) + 'px';
       pickTarget(event.clientX, event.clientY);
+      followWbsLinks();
     }
     grip.addEventListener('pointerdown', event => {
       if (event.button !== 0 || !event.isPrimary || drag) return;
@@ -2093,12 +2130,15 @@
       if (drag?.pointer !== event.pointerId) return;
       const target = drag.target;
       const moved = drag.moved;
+      if (commit && moved && target) wbsDropFrom = { id, rect: cell.getBoundingClientRect() };
+      else drawWbsLinks(wbsChart);
       clearTarget();
       drag = null;
       cell.style.translate = '';
       delete cell.dataset.moving;
       for (const other of $$('[data-moving-branch]', wbsChart)) delete other.dataset.movingBranch;
       if (commit && moved && target) moveWbsCell(id, target.id, target.place);
+      else followWbsLinks();
     }
     grip.addEventListener('pointerup', event => finish(event, true));
     grip.addEventListener('pointercancel', event => finish(event, false));
