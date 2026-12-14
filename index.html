@@ -588,12 +588,12 @@
     --brightness: 0;
     --shadow-opacity: .3;
     --shadow-spread: 10;
-    --outline-width: 1;
-    --outline-opacity: 1;
+    --outline-width: 2;
+    --outline-opacity: .38;
     --outline-fade: 0;
-    --outline-tint: 0;
-    --header-text: .86rem;
-    --header-control: 36px;
+    --outline-tint: .8;
+    --header-text: 13.25px;
+    --header-control: 30px;
     --bevel-size: calc(var(--z-radius) / 7.5 * 1px);
     --lens-radius: calc(var(--corner-radius) * 1px);
     position: relative;
@@ -622,17 +622,14 @@
   }
   [data-look="optical"] .tool-nav a { font-size: var(--header-text); min-height: var(--header-control); }
   [data-look="optical"] .tool-cluster .action { min-height: var(--header-control); }
-  /* Button groups line up with the tabs: the group is the control height, its buttons are
-     inset by 3px. data-groups="open" drops the pills: buttons sit on the glass, groups split by a rule. */
-  [data-look="optical"] .header-inner { --group-inset: 3px; column-gap: 14px; }
-  [data-look="optical"] .tool-cluster:not(.add-drop) { min-height: var(--header-control); padding: 0 var(--group-inset); border-radius: 11px; }
-  [data-look="optical"] .tool-cluster:not(.add-drop) :is(.action, .format-button, select) { min-height: calc(var(--header-control) - var(--group-inset) * 2 - 2px); border-radius: 8px; }
-  [data-look="optical"] .file-tools .action { width: calc(var(--header-control) - 2px); }
-  [data-look="optical"] .header-inner[data-groups="open"] { --group-inset: 0px; column-gap: 10px; }
-  [data-look="optical"] .header-inner[data-groups="open"] .tool-cluster:not(.add-drop) { background: transparent; border-color: transparent; box-shadow: none; padding: 0; }
-  [data-look="optical"] .header-inner[data-groups="open"] .tool-cluster:not(.add-drop) :is(.action, .format-button, select) { min-height: var(--header-control); }
-  [data-look="optical"] .header-inner[data-groups="open"] .file-tools::before {
-    content: ""; align-self: center; width: 1px; height: 22px; margin-right: 8px; background: var(--planner-rule);
+  /* Header buttons sit straight on the glass, all at the control height. Groups are split by
+     spacing, with a thin rule before the file buttons. Icon buttons keep their own 34px width. */
+  [data-look="optical"] .header-inner { column-gap: 10px; }
+  [data-look="optical"] .tool-cluster:not(.add-drop) { min-height: var(--header-control); padding: 0; background: transparent; border-color: transparent; box-shadow: none; border-radius: 8px; }
+  [data-look="optical"] .tool-cluster:not(.add-drop) :is(.action, .format-button, select) { min-height: var(--header-control); border-radius: 8px; }
+  [data-look="optical"] .file-tools .action { width: 34px; }
+  [data-look="optical"] .file-tools::before {
+    content: ""; align-self: center; width: 1px; height: 20px; margin-right: 8px; background: var(--planner-rule);
   }
 
   [data-look="optical"] .header-inner::before {
@@ -670,8 +667,8 @@
     box-shadow: inset 0 1px 0 #fff, 0 2px 5px #25495b21;
   }
   [data-look="optical"] .workspace-intro .workspace-title { font-weight: 690; }
-  [data-look="optical"] :is(#planner-add-action, #add-action) { background: #22566b; }
-  [data-look="optical"] :is(#planner-add-action, #add-action):hover { background: #173f51; }
+  [data-look="optical"] :is(#planner-add-action, #add-action) { min-height: var(--header-control); padding-inline: 10px; color: var(--planner-ink); background: transparent; }
+  [data-look="optical"] :is(#planner-add-action, #add-action):is(:hover, [aria-expanded="true"]) { background: var(--look-hover); }
   @media (prefers-reduced-motion: no-preference) {
     [data-look] :is(#planner-timeline, .planner-export .planner-timeline) .planner-row:first-child .planner-tick[data-extended] {
       animation: planner-week-added 430ms cubic-bezier(.16, 1, .3, 1);
@@ -746,16 +743,6 @@
   }
   /* ---------- All looks: header text labels are hidden unless a look shows them ---------- */
   .action-text { display: none; }
-  /* Temporary header glass tuner (?tune) */
-  .glass-tuner { position: fixed; z-index: 30; left: 16px; bottom: 16px; width: 300px; max-height: calc(100dvh - 120px); overflow: auto; padding: 14px 14px 12px; border: 1px solid #fff; border-radius: 14px; background: #f6fcfff2; box-shadow: 0 14px 40px #1e3a5038; color: #19394b; font-size: .78rem; }
-  .glass-tuner h2 { margin: 0 0 8px; font-size: .85rem; font-weight: 650; }
-  .glass-kinds { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-  .glass-tuner button { min-height: 28px; padding: 0 9px; border: 1px solid #a6c2ce; border-radius: 7px; background: #fff; color: inherit; font: inherit; font-weight: 600; }
-  .glass-tuner button:hover { background: #e1eef5; }
-  .glass-sliders label { display: grid; grid-template-columns: 1fr 96px 40px; align-items: center; gap: 6px; min-height: 26px; }
-  .glass-sliders input { width: 100%; accent-color: #22566b; }
-  .glass-sliders output { text-align: right; font-variant-numeric: tabular-nums; }
-  .glass-tuner-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 
   /* ---------- Optical Glass: canvas, WBS ---------- */
   body[data-look="optical"] {
@@ -3618,121 +3605,6 @@
     plannerHeader.dataset.refraction = '';
   }
 
-  // Header glass tuning (temporary): open the page with ?tune to show sliders and presets.
-  // Settings are kept in this browser only while tuning; Copy settings gives the values to bake in.
-  const glassSettings = [
-    ['--blur', 'Blur amount', 0, 1, .01, ''],
-    ['--refraction', 'Refraction', 0, 2, .01, ''],
-    ['--aberration', 'Chrom. aberration', 0, .4, .01, ''],
-    ['--edge-highlight', 'Edge highlight', 0, 1, .01, ''],
-    ['--specular', 'Specular', 0, 1, .01, ''],
-    ['--fresnel', 'Fresnel', 0, 2, .01, ''],
-    ['--top-light', 'Top bevel light', 0, 1, .01, ''],
-    ['--under-shade', 'Under bevel shade', 0, 1, .01, ''],
-    ['--corner-radius', 'Corner radius', 0, 40, 1, ''],
-    ['--z-radius', 'Z-radius (bevel depth)', 2, 40, 1, ''],
-    ['--bevel-mode', 'Bevel mode (0 pill, 1 dome)', 0, 1, 1, ''],
-    ['--opacity', 'Opacity (milkiness)', 0, 1, .01, ''],
-    ['--saturation', 'Saturation', -1, 1, .01, ''],
-    ['--brightness', 'Brightness', -.5, .5, .01, ''],
-    ['--shadow-opacity', 'Shadow opacity', 0, 1, .01, ''],
-    ['--shadow-spread', 'Shadow spread', 0, 48, 1, ''],
-    ['--outline-width', 'Outline width', 0, 3, .25, ''],
-    ['--outline-opacity', 'Outline opacity', 0, 1, .01, ''],
-    ['--outline-fade', 'Outline fade to bottom', 0, 1, .01, ''],
-    ['--outline-tint', 'Outline tint (white to dark green)', 0, 1, .01, ''],
-    ['--header-control', 'Button height', 30, 44, 1, 'px'],
-    ['--header-text', 'Tab text size', 12, 16, .25, 'px']
-  ];
-  const glassKinds = {
-    'Current': { '--blur': .25, '--refraction': .69, '--aberration': .05, '--edge-highlight': .05, '--specular': 0, '--fresnel': 1, '--top-light': .9, '--under-shade': .3, '--corner-radius': 20, '--z-radius': 25, '--bevel-mode': 0, '--opacity': .5, '--saturation': .2, '--brightness': 0, '--shadow-opacity': .3, '--shadow-spread': 10 },
-    'Earlier': { '--blur': .4, '--refraction': .47, '--aberration': 0, '--edge-highlight': 0, '--specular': 0, '--fresnel': 0, '--top-light': 1, '--under-shade': .38, '--corner-radius': 22, '--z-radius': 15, '--bevel-mode': 0, '--opacity': .68, '--saturation': .25, '--brightness': 0, '--shadow-opacity': .14, '--shadow-spread': 20 },
-    'Regular glass': { '--blur': 0, '--refraction': .69, '--aberration': .05, '--edge-highlight': .05, '--specular': 0, '--fresnel': 1, '--top-light': .8, '--under-shade': .25, '--corner-radius': 22, '--z-radius': 22, '--bevel-mode': 0, '--opacity': .3, '--saturation': .2, '--brightness': 0, '--shadow-opacity': .3, '--shadow-spread': 10 },
-    'Frosted glass': { '--blur': .25, '--refraction': .69, '--aberration': .05, '--edge-highlight': .05, '--specular': 0, '--fresnel': 1, '--top-light': .9, '--under-shade': .3, '--corner-radius': 22, '--z-radius': 22, '--bevel-mode': 0, '--opacity': .5, '--saturation': .2, '--brightness': 0, '--shadow-opacity': .3, '--shadow-spread': 10 },
-    'Dome lens': { '--blur': .05, '--refraction': 1.2, '--aberration': .08, '--edge-highlight': .15, '--specular': .4, '--fresnel': .8, '--top-light': 1, '--under-shade': .4, '--corner-radius': 22, '--z-radius': 26, '--bevel-mode': 1, '--opacity': .4, '--saturation': .3, '--brightness': .03, '--shadow-opacity': .25, '--shadow-spread': 22 },
-    'Flat': { '--blur': .5, '--refraction': 0, '--aberration': 0, '--edge-highlight': 0, '--specular': 0, '--fresnel': 0, '--top-light': 0, '--under-shade': 0, '--corner-radius': 22, '--z-radius': 15, '--bevel-mode': 0, '--opacity': .8, '--saturation': .15, '--brightness': 0, '--shadow-opacity': .1, '--shadow-spread': 10 }
-  };
-
-  function setupGlassTuner() {
-    if (!new URLSearchParams(location.search).has('tune')) return;
-    const unitOf = name => glassSettings.find(entry => entry[0] === name)[5];
-    const defaults = Object.fromEntries(glassSettings.map(([name]) => {
-      const raw = getComputedStyle(plannerHeader).getPropertyValue(name).trim();
-      return [name, name === '--header-text' ? parseFloat(raw) * 16 : parseFloat(raw)];
-    }));
-    const saved = JSON.parse(localStorage.getItem('header-glass-tuning') || '{}');
-    let values = { ...defaults, ...Object.fromEntries(Object.entries(saved).filter(([name]) => name in defaults)) };
-    const panel = document.createElement('aside');
-    panel.className = 'glass-tuner';
-    panel.setAttribute('aria-label', 'Header glass settings');
-    panel.innerHTML = '<h2>Header glass</h2><div class="glass-kinds"></div><div class="glass-sliders"></div>' +
-      '<div class="glass-tuner-actions"><button type="button" data-reset>Reset</button><button type="button" data-copy>Copy settings</button></div>';
-    function apply(save = true) {
-      for (const [name, value] of Object.entries(values)) plannerHeader.style.setProperty(name, value + unitOf(name));
-      for (const input of $$('input', panel)) {
-        input.value = values[input.name];
-        input.nextElementSibling.textContent = values[input.name] + unitOf(input.name);
-      }
-      headerLens.dataset.key = '';
-      updateHeaderRefraction();
-      if (save) localStorage.setItem('header-glass-tuning', JSON.stringify(values));
-    }
-    for (const [kind, preset] of Object.entries(glassKinds)) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = kind;
-      button.addEventListener('click', () => { values = { ...values, ...preset }; apply(); });
-      $('.glass-kinds', panel).append(button);
-    }
-    for (const [name, label, min, max, step] of glassSettings) {
-      const row = document.createElement('label');
-      row.innerHTML = '<span>' + label + '</span><input type="range"><output></output>';
-      Object.assign($('input', row), { name, min, max, step });
-      $('input', row).addEventListener('input', event => { values[name] = Number(event.target.value); apply(); });
-      $('.glass-sliders', panel).append(row);
-    }
-    $('[data-reset]', panel).addEventListener('click', () => { values = { ...defaults }; apply(); });
-    // Outline presets and the button-group style
-    const outlines = {
-      'White outline': { '--outline-width': 1, '--outline-opacity': 1, '--outline-fade': 0, '--outline-tint': 0 },
-      'Dark green': { '--outline-width': 1, '--outline-opacity': .9, '--outline-fade': 0, '--outline-tint': 1 },
-      'Green, fading': { '--outline-width': 1.25, '--outline-opacity': .9, '--outline-fade': .75, '--outline-tint': 1 },
-      'No outline': { '--outline-width': 0 }
-    };
-    const extra = document.createElement('div');
-    extra.className = 'glass-kinds';
-    for (const [kind, preset] of Object.entries(outlines)) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = kind;
-      button.addEventListener('click', () => { values = { ...values, ...preset }; apply(); });
-      extra.append(button);
-    }
-    for (const [label, mode] of [['Compact pills', ''], ['No pills', 'open']]) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.addEventListener('click', () => {
-        if (mode) plannerHeader.dataset.groups = mode;
-        else delete plannerHeader.dataset.groups;
-        localStorage.setItem('header-glass-groups', mode);
-        headerLens.dataset.key = '';
-        updateHeaderRefraction();
-      });
-      extra.append(button);
-    }
-    $('.glass-sliders', panel).before(extra);
-    if (localStorage.getItem('header-glass-groups')) plannerHeader.dataset.groups = localStorage.getItem('header-glass-groups');
-    $('[data-copy]', panel).addEventListener('click', async () => {
-      const text = Object.entries(values).map(([name, value]) => name + ': ' + value + unitOf(name) + ';').join('\n') +
-        '\ngroups: ' + (plannerHeader.dataset.groups === 'open' ? 'no pills' : 'compact pills') + ';';
-      try { await navigator.clipboard.writeText(text); flash('Glass settings copied'); }
-      catch { flash('Copy failed: ' + text.replace(/\n/g, ' ')); }
-    });
-    document.body.append(panel);
-    apply(false);
-  }
-
   let currentLook = 'optical';
 
   function applyPlannerLook() {
@@ -3838,7 +3710,6 @@
   }
   switchTool(toolFromHash());
   applyPlannerLook();
-  setupGlassTuner();
   updateToolbar();
   scheduleLayout();
   new ResizeObserver(scheduleLayout).observe(stage);
