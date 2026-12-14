@@ -572,22 +572,26 @@
      middle, steep rim), opacity (milkiness), saturation, brightness, shadow. Refraction,
      aberration, z-radius and bevel mode are also read by updateHeaderRefraction(). */
   [data-look="optical"] .header-inner {
-    --blur: .4;
-    --refraction: .47;
-    --aberration: 0;
-    --edge-highlight: 0;
+    --blur: .25;
+    --refraction: .69;
+    --aberration: .05;
+    --edge-highlight: .05;
     --specular: 0;
-    --fresnel: 0;
-    --top-light: 1;
-    --under-shade: .38;
-    --corner-radius: 22;
-    --z-radius: 15;
+    --fresnel: 1;
+    --top-light: .9;
+    --under-shade: .3;
+    --corner-radius: 20;
+    --z-radius: 25;
     --bevel-mode: 0;
-    --opacity: .68;
-    --saturation: .25;
+    --opacity: .5;
+    --saturation: .2;
     --brightness: 0;
-    --shadow-opacity: .14;
-    --shadow-spread: 20;
+    --shadow-opacity: .3;
+    --shadow-spread: 10;
+    --outline-width: 1;
+    --outline-opacity: 1;
+    --outline-fade: 0;
+    --outline-tint: 0;
     --header-text: .86rem;
     --header-control: 36px;
     --bevel-size: calc(var(--z-radius) / 7.5 * 1px);
@@ -600,18 +604,21 @@
     box-shadow: 0 calc(var(--shadow-spread) * .4px) calc(var(--shadow-spread) * 1px) rgb(36 68 88 / var(--shadow-opacity));
   }
   /* Light on the glass: rim glow, fresnel brightening toward the edges, and a specular gloss */
+  /* The outline: a ring of its own, so it can be thinner, fainter, fade toward the bottom
+     (lit from above) or take a blue-grey tint instead of white. */
   [data-look="optical"] .header-inner::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    border: calc(var(--outline-width) * 1px) solid transparent;
     border-radius: inherit;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / calc(var(--edge-highlight) * .9)),
-      inset 0 0 calc(var(--z-radius) * .45px) rgb(255 255 255 / calc(var(--edge-highlight) * .75)),
-      inset 0 0 calc(var(--z-radius) * 1.3px) rgb(255 255 255 / calc(var(--fresnel) * .32));
-    background: radial-gradient(90% 160% at 22% -40%, rgb(255 255 255 / calc(var(--specular) * .55)), transparent 58%);
+    --outline-colour: color-mix(in srgb, #7fa3b6 calc(var(--outline-tint) * 100%), #fff);
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--outline-colour) calc(var(--outline-opacity) * 100%), transparent),
+      color-mix(in srgb, var(--outline-colour) calc(var(--outline-opacity) * (1 - var(--outline-fade)) * 100%), transparent)) border-box;
+    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
   }
   [data-look="optical"] .tool-nav a { font-size: var(--header-text); min-height: var(--header-control); }
   [data-look="optical"] .tool-cluster .action { min-height: var(--header-control); }
@@ -622,16 +629,19 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    border: 1px solid #fff;
     border-radius: inherit;
-    background: linear-gradient(172deg, #fffdf7ee, #e1f3f6eb 48%, #c5e1edd9);
+    --gloss: radial-gradient(90% 160% at 22% -40%, rgb(255 255 255 / calc(var(--specular) * .55)), transparent 58%);
+    background: var(--gloss), linear-gradient(172deg, #fffdf7ee, #e1f3f6eb 48%, #c5e1edd9);
     box-shadow:
       inset 0 var(--bevel-size) calc(var(--bevel-size) * 1.5) rgb(255 255 255 / var(--top-light)),
-      inset 0 calc(var(--bevel-size) * -1.5) calc(var(--bevel-size) * 2) rgb(114 152 172 / var(--under-shade));
+      inset 0 calc(var(--bevel-size) * -1.5) calc(var(--bevel-size) * 2) rgb(114 152 172 / var(--under-shade)),
+      inset 0 0 0 1px rgb(255 255 255 / calc(var(--edge-highlight) * .9)),
+      inset 0 0 calc(var(--z-radius) * .45px) rgb(255 255 255 / calc(var(--edge-highlight) * .75)),
+      inset 0 0 calc(var(--z-radius) * 1.3px) rgb(255 255 255 / calc(var(--fresnel) * .32));
   }
   @supports (backdrop-filter: blur(1px)) {
     [data-look="optical"] .header-inner::before {
-      background: linear-gradient(172deg,
+      background: var(--gloss), linear-gradient(172deg,
         color-mix(in srgb, #fffefa calc(var(--opacity) * 100%), transparent),
         color-mix(in srgb, #f8fcff calc(var(--opacity) * 65%), transparent) 46%,
         color-mix(in srgb, #d2eaf2 calc(var(--opacity) * 55%), transparent));
@@ -3615,11 +3625,16 @@
     ['--brightness', 'Brightness', -.5, .5, .01, ''],
     ['--shadow-opacity', 'Shadow opacity', 0, 1, .01, ''],
     ['--shadow-spread', 'Shadow spread', 0, 48, 1, ''],
+    ['--outline-width', 'Outline width', 0, 3, .25, ''],
+    ['--outline-opacity', 'Outline opacity', 0, 1, .01, ''],
+    ['--outline-fade', 'Outline fade to bottom', 0, 1, .01, ''],
+    ['--outline-tint', 'Outline tint (white to blue-grey)', 0, 1, .01, ''],
     ['--header-control', 'Button height', 30, 44, 1, 'px'],
     ['--header-text', 'Tab text size', 12, 16, .25, 'px']
   ];
   const glassKinds = {
-    'Current': { '--blur': .4, '--refraction': .47, '--aberration': 0, '--edge-highlight': 0, '--specular': 0, '--fresnel': 0, '--top-light': 1, '--under-shade': .38, '--corner-radius': 22, '--z-radius': 15, '--bevel-mode': 0, '--opacity': .68, '--saturation': .25, '--brightness': 0, '--shadow-opacity': .14, '--shadow-spread': 20 },
+    'Current': { '--blur': .25, '--refraction': .69, '--aberration': .05, '--edge-highlight': .05, '--specular': 0, '--fresnel': 1, '--top-light': .9, '--under-shade': .3, '--corner-radius': 20, '--z-radius': 25, '--bevel-mode': 0, '--opacity': .5, '--saturation': .2, '--brightness': 0, '--shadow-opacity': .3, '--shadow-spread': 10 },
+    'Earlier': { '--blur': .4, '--refraction': .47, '--aberration': 0, '--edge-highlight': 0, '--specular': 0, '--fresnel': 0, '--top-light': 1, '--under-shade': .38, '--corner-radius': 22, '--z-radius': 15, '--bevel-mode': 0, '--opacity': .68, '--saturation': .25, '--brightness': 0, '--shadow-opacity': .14, '--shadow-spread': 20 },
     'Regular glass': { '--blur': 0, '--refraction': .69, '--aberration': .05, '--edge-highlight': .05, '--specular': 0, '--fresnel': 1, '--top-light': .8, '--under-shade': .25, '--corner-radius': 22, '--z-radius': 22, '--bevel-mode': 0, '--opacity': .3, '--saturation': .2, '--brightness': 0, '--shadow-opacity': .3, '--shadow-spread': 10 },
     'Frosted glass': { '--blur': .25, '--refraction': .69, '--aberration': .05, '--edge-highlight': .05, '--specular': 0, '--fresnel': 1, '--top-light': .9, '--under-shade': .3, '--corner-radius': 22, '--z-radius': 22, '--bevel-mode': 0, '--opacity': .5, '--saturation': .2, '--brightness': 0, '--shadow-opacity': .3, '--shadow-spread': 10 },
     'Dome lens': { '--blur': .05, '--refraction': 1.2, '--aberration': .08, '--edge-highlight': .15, '--specular': .4, '--fresnel': .8, '--top-light': 1, '--under-shade': .4, '--corner-radius': 22, '--z-radius': 26, '--bevel-mode': 1, '--opacity': .4, '--saturation': .3, '--brightness': .03, '--shadow-opacity': .25, '--shadow-spread': 22 },
