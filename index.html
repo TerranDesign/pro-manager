@@ -94,7 +94,11 @@
   .edge-ring { overflow: visible; z-index: 2; }
   .edge-ring text { font-size: var(--ring-font); font-weight: 600; letter-spacing: .01em; }
   .edge-ring.inside { z-index: auto; }
-  .edge-ring.inside text { opacity: .5; font-weight: 650; }
+  .edge-ring.inside text { opacity: .5; }
+  .labels-inside [data-edge="products"] { left: 7.5%; }
+  .labels-inside [data-edge="jobs"] { right: 12%; }
+  .labels-inside [data-zone="products"] { left: 8.5%; width: 25%; }
+  .labels-inside [data-zone="jobs"] { width: 26%; }
   .map .edge-ring { fill: var(--ink-blue); }
   .profile .edge-ring { fill: var(--ink-green); }
   .fit-arrow { position: absolute; left: calc(var(--shape) + 2 * var(--band)); width: var(--gap); top: calc(var(--band-top, var(--band)) + var(--shape) / 2 - 12px); height: 24px; }
@@ -1478,15 +1482,6 @@
     return [250 + radius * Math.cos(angle), 250 + radius * Math.sin(angle)];
   }
 
-  // Inside, each name sits just above its section's faded symbol and scales with the shape.
-  const insideLabels = {
-    creators: [410, [158], ['Gain Creators']],
-    relievers: [410, [382], ['Pain Relievers']],
-    products: [108, [272], ['Products & Services']],
-    gains: [225, [150], ['Gains']],
-    pains: [225, [378], ['Pains']],
-    jobs: [406, [256, 278], ['Customer', 'Jobs / Tasks']]
-  };
   const labelStyleKey = 'value-proposition-canvas:labels';
   let labelStyle = 'outside';
   try { if (localStorage.getItem(labelStyleKey) === 'inside') labelStyle = 'inside'; } catch {}
@@ -1510,17 +1505,36 @@
         $('.diagram-art', shape).after(ring);
       }
       ring.setAttribute('class', inside ? 'edge-ring inside' : 'edge-ring');
+      target.classList.toggle('labels-inside', inside);
       const text = (label, attributes) => '<text text-anchor="middle"' + attributes + '>' + label.replace(/&/g, '&amp;') + '</text>';
+      ring.style.setProperty('--ring-font', size + 'px');
       if (inside) {
-        ring.style.setProperty('--ring-font', '17px');
-        ring.innerHTML = zones.filter(zone => (zone.side === 'map') === map).map(zone => {
-          const [x, rows, lines] = insideLabels[zone.id];
-          return '<text text-anchor="middle">' + lines.map((line, index) =>
-            '<tspan x="' + x + '" y="' + rows[index] + '">' + line.replace(/&/g, '&amp;') + '</tspan>').join('') + '</text>';
-        }).join('');
+        // Same places as outside, mirrored just within the outline (cap height ~ .72 of the size).
+        // Gain Creators shifts left of its add button; the circle names keep clear of the text boxes.
+        const cap = size * .72;
+        if (map) {
+          ring.innerHTML =
+            text(names.creators, ' x="300" y="' + (2 + gap + cap) + '"') +
+            text(names.products, ' transform="translate(' + (2 + gap + cap) + ' 250) rotate(-90)"') +
+            text(names.relievers, ' transform="translate(' + (498 - gap - cap) + ' 374) rotate(90)"');
+        } else {
+          const upper = 248 - gap - cap;
+          const lower = 248 - gap;
+          const arc = (id, radius, centre, clockwise) => {
+            const [x1, y1] = polar(radius, centre + (clockwise ? -80 : 80));
+            const [x2, y2] = polar(radius, centre + (clockwise ? 80 : -80));
+            return '<path id="ring-' + id + '" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + radius.toFixed(1) + ' ' + radius.toFixed(1) +
+              ' 0 0 ' + (clockwise ? 1 : 0) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none"/>';
+          };
+          const onArc = (id, label) => '<text text-anchor="middle"><textPath href="#ring-' + id + '" startOffset="50%">' +
+            label.replace(/&/g, '&amp;') + '</textPath></text>';
+          const owner = (target.id ? '' : 'x') + 'in-';
+          ring.innerHTML = '<defs>' + arc(owner + 'gains', upper, -120, true) + arc(owner + 'jobs', upper, 0, true) +
+            arc(owner + 'pains', lower, 150, false) + '</defs>' +
+            onArc(owner + 'gains', names.gains) + onArc(owner + 'jobs', names.jobs) + onArc(owner + 'pains', names.pains);
+        }
         continue;
       }
-      ring.style.setProperty('--ring-font', size + 'px');
       if (map) {
         ring.innerHTML =
           text(names.creators, ' x="374" y="' + (1 - gap) + '"') +
