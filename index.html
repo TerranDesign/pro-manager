@@ -82,16 +82,20 @@
   .select-wrap .select-icon { left: 8px; right: auto; width: 16px; height: 16px; }
   .format-context { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
   .stage { overflow-x: auto; padding: 10px 12px 8px; }
-  .board { --shape: 500px; --gap: 78px; width: max-content; margin-inline: auto; display: grid; grid-template-columns: repeat(2, var(--shape)); column-gap: var(--gap); align-items: start; position: relative; }
-  .board.stacked { grid-template-columns: var(--shape); row-gap: 24px; }
+  /* --band is the margin around each shape where its section names sit, on the outline itself */
+  .board { --shape: 500px; --gap: 40px; --band: 34px; --label-size: 18px; width: max-content; margin-inline: auto; display: grid; grid-template-columns: repeat(2, calc(var(--shape) + 2 * var(--band))); column-gap: var(--gap); align-items: start; position: relative; }
+  .board.stacked { grid-template-columns: calc(var(--shape) + 2 * var(--band)); row-gap: 24px; }
   .board.stacked .fit-arrow { display: none; }
-  .diagram { width: var(--shape); }
-  .diagram-title { margin: 0 0 8px; font-size: .79rem; font-weight: 750; letter-spacing: .095em; color: #243f6a; text-transform: uppercase; }
-  .board:not(.stacked) .diagram { display: flex; flex-direction: column; }
-  .board:not(.stacked) .diagram-title { order: 1; text-align: center; margin: 10px 0 0; }
+  .diagram { width: calc(var(--shape) + 2 * var(--band)); padding: var(--band); display: flex; flex-direction: column; }
+  /* The chart names (Value Map, Customer Profile) sit centred under each shape, a step above the section names */
+  .diagram-title { order: 1; margin: 6px 0 0; text-align: center; font-size: 1.125rem; font-weight: 700; line-height: 1.2; letter-spacing: .12em; color: #243f6a; text-transform: uppercase; }
   .shape { width: var(--shape); height: var(--shape); position: relative; }
-  .diagram-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .fit-arrow { position: absolute; left: var(--shape); width: var(--gap); top: calc(var(--shape) / 2 - 12px); height: 24px; }
+  .diagram-art, .edge-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .edge-ring { overflow: visible; z-index: 2; }
+  .edge-ring text { font-size: var(--ring-font); font-weight: 600; letter-spacing: .01em; }
+  .map .edge-ring { fill: var(--ink-blue); }
+  .profile .edge-ring { fill: var(--ink-green); }
+  .fit-arrow { position: absolute; left: calc(var(--shape) + 2 * var(--band)); width: var(--gap); top: calc(var(--band) + var(--shape) / 2 - 12px); height: 24px; }
   .zone { position: absolute; display: grid; gap: 7px; align-content: start; }
   [data-zone="products"] { left: 5%; top: 47%; width: 27%; }
   [data-zone="creators"] { left: 43%; top: 13%; width: 50%; }
@@ -108,13 +112,13 @@
   [data-edge="pains"] { left: 35%; bottom: 5%; }
   [data-edge="jobs"] { right: 4.4%; top: 37%; max-width: 27%; }
   :is([data-edge="creators"], [data-edge="relievers"], [data-edge="jobs"]) { text-align: right; }
-  .zone-label h3 { background: var(--label-wash, #edf2fde8); border-radius: 3px; }
-  .profile .zone-label { --label-wash: #edf7f3e8; }
-  .zone-label :is(.add-small, .add-empty) { position: absolute; top: calc(100% + 3px); left: 0; }
-  :is([data-edge="creators"], [data-edge="relievers"], [data-edge="jobs"]) :is(.add-small, .add-empty) { left: auto; right: 0; }
-  :is([data-edge="relievers"], [data-edge="pains"]) :is(.add-small, .add-empty) { top: auto; bottom: calc(100% + 3px); }
+  .zone-label { display: flex; }
+  .zone-label .zone-head { display: contents; }
+  .zone-label .zone-head h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .board.reflow .shape { height: auto; padding-top: var(--shape); }
-  .board.reflow .diagram-art { height: var(--shape); }
+  .board.reflow :is(.diagram-art, .edge-ring) { height: var(--shape); }
+  /* On phones the notes list below the shape, so the chart name leads instead of trailing them */
+  .board.reflow .diagram-title { order: -1; margin: 0 0 calc(var(--band) - 2px); }
   .board.reflow .zone { position: static; width: auto; padding: 12px 0 0; }
   .board.reflow .zone:not(.filled) { display: none; }
   .zone-head { min-height: 20px; display: flex; align-items: center; gap: 5px; }
@@ -373,7 +377,6 @@
     .wbs-stage { padding-inline: 5px; }
     .wbs-example-dialog { padding: 14px; }
     .workspace .wbs-editor { scroll-margin-top: 165px; }
-    .workspace .zone-label .zone-head h3 { font-size: .79rem; }
     .workspace .zone-label .add-empty { min-height: 24px; padding-inline: 4px; font-size: .69rem; }
   }
   @media (max-width: 370px) {
@@ -421,7 +424,7 @@
   [data-look] .file-tools { background: transparent; border: 0; box-shadow: none; padding: 0; }
   [data-look][data-tool="milestones"] .add-drop { display: none; }
   [data-look] .workspace { padding: 0 var(--planner-inset) 28px; }
-  [data-look] .workspace-intro { padding: clamp(24px, 5vw, 64px) 0 17px; }
+  [data-look] .workspace-intro { padding: clamp(12px, 2.2vw, 28px) 0 17px; }
   [data-look] .workspace-intro .workspace-title { border: 0; padding: 0; color: var(--planner-ink); text-transform: none; }
   [data-look] .workspace-intro .project { margin-top: 12px; }
   [data-look] .workspace-intro .title-field input { margin-left: 0; }
@@ -895,11 +898,11 @@
       <div class="drop">
         <button type="button" class="action" id="open-action" aria-controls="open-menu" aria-expanded="false" aria-label="Open or create a canvas" title="Open or create a canvas"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg><span class="action-text">Open</span></button>
         <div class="popup" id="open-menu" hidden>
-          <button type="button" id="open-saved"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg>Open saved canvas</button>
+          <button type="button" id="open-saved"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg>Open saved project</button>
           <button type="button" id="new-action"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New canvas</span></button>
         </div>
       </div>
-      <button type="button" class="action" id="save-action" aria-label="Save editable canvas" title="Save editable canvas"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span class="action-text">Save</span></button>
+      <button type="button" class="action" id="save-action" aria-label="Save project (canvas, WBS and milestone plan)" title="Save project (canvas, WBS and milestone plan)"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span class="action-text">Save</span></button>
       <div class="drop">
         <button type="button" class="action" id="export-action" aria-controls="export-menu" aria-expanded="false" aria-label="Export canvas" title="Export canvas"><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg><span class="action-text">Export</span></button>
         <div class="popup" id="export-menu" hidden>
@@ -1455,6 +1458,58 @@
     });
   }
 
+  // Section names follow each outline: along the square's edges, and around the circle on arcs.
+  // Drawn in the shapes' 500-unit space, with sizes converted so the text stays the same pixel size.
+  function polar(radius, degrees) {
+    const angle = degrees * Math.PI / 180;
+    return [250 + radius * Math.cos(angle), 250 + radius * Math.sin(angle)];
+  }
+
+  function drawEdgeLabels(target) {
+    const style = getComputedStyle(target);
+    const labelPx = parseFloat(style.getPropertyValue('--label-size')) || 18;
+    for (const shape of $$('.shape', target)) {
+      const map = Boolean(shape.closest('.map'));
+      const unit = 500 / (shape.offsetWidth || 500);
+      const size = labelPx * unit;
+      const gap = 10 * unit;
+      const names = Object.fromEntries(zones.map(zone => [zone.id, zone.label]));
+      let ring = $('.edge-ring', shape);
+      if (!ring) {
+        ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        ring.setAttribute('class', 'edge-ring');
+        ring.setAttribute('viewBox', '0 0 500 500');
+        ring.setAttribute('aria-hidden', 'true');
+        shape.append(ring);
+      }
+      ring.style.setProperty('--ring-font', size + 'px');
+      const text = (label, attributes) => '<text text-anchor="middle"' + attributes + '>' + label.replace(/&/g, '&amp;') + '</text>';
+      if (map) {
+        ring.innerHTML =
+          text(names.creators, ' x="374" y="' + (1 - gap) + '"') +
+          text(names.products, ' transform="translate(' + (1 - gap) + ' 250) rotate(-90)"') +
+          text(names.relievers, ' transform="translate(' + (499 + gap) + ' 374) rotate(90)"');
+      } else {
+        // Clockwise arcs carry text upright over the top and down the right side; the lower arc
+        // runs the other way so its text stays upright, with the baseline pushed out by a cap height.
+        const outer = 249 + gap;
+        const lower = outer + size * .72;
+        const arc = (id, radius, centre, clockwise) => {
+          const [x1, y1] = polar(radius, centre + (clockwise ? -80 : 80));
+          const [x2, y2] = polar(radius, centre + (clockwise ? 80 : -80));
+          return '<path id="ring-' + id + '" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + radius.toFixed(1) + ' ' + radius.toFixed(1) +
+            ' 0 0 ' + (clockwise ? 1 : 0) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none"/>';
+        };
+        const onArc = (id, label) => '<text text-anchor="middle"><textPath href="#ring-' + id + '" startOffset="50%">' +
+          label.replace(/&/g, '&amp;') + '</textPath></text>';
+        const owner = target.id ? '' : 'x';
+        ring.innerHTML = '<defs>' + arc(owner + 'gains', outer, -112.5, true) + arc(owner + 'jobs', outer, 0, true) +
+          arc(owner + 'pains', lower, 130, false) + '</defs>' +
+          onArc(owner + 'gains', names.gains) + onArc(owner + 'jobs', names.jobs) + onArc(owner + 'pains', names.pains);
+      }
+    }
+  }
+
   function adjustBoard(target, startingSize) {
     let size = Math.ceil(startingSize);
     const measuredZones = zones.map(zone => ({ ratio: zone.ratio, element: $('[data-zone="' + zone.id + '"]', target) }));
@@ -1472,6 +1527,7 @@
     const needed = minimumSize();
     if (needed > size) target.style.setProperty('--shape', needed + 'px');
     applyNotePositions(target);
+    drawEdgeLabels(target);
   }
 
   function scheduleLayout() {
@@ -1481,23 +1537,29 @@
       if (movingNote || workspace.hidden) return;
       const style = getComputedStyle(stage);
       const innerWidth = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const stacked = innerWidth < 855;
+      const narrow = innerWidth < 600;
+      const band = narrow ? 26 : 34;
+      const stacked = innerWidth < 920;
       const reflow = innerWidth <= 510;
       board.classList.toggle('stacked', stacked);
       board.classList.toggle('reflow', reflow);
-      const gap = Math.min(78, Math.round(innerWidth * .065));
+      const gap = Math.min(40, Math.round(innerWidth * .03));
       board.style.setProperty('--gap', gap + 'px');
+      board.style.setProperty('--band', band + 'px');
+      board.style.setProperty('--label-size', (narrow ? 15 : 18) + 'px');
       if (stacked) {
-        const size = Math.floor(Math.min(480, innerWidth));
-        if (reflow) board.style.setProperty('--shape', size + 'px');
-        else adjustBoard(board, size);
+        const size = Math.floor(Math.min(480, innerWidth - 2 * band));
+        if (reflow) {
+          board.style.setProperty('--shape', size + 'px');
+          drawEdgeLabels(board);
+        } else adjustBoard(board, size);
         return;
       }
 
       const { top, bottom } = $('.shape', board).getBoundingClientRect();
       const spaceBelow = workspace.getBoundingClientRect().bottom - bottom;
       const heightLimit = document.documentElement.clientHeight - (top + window.scrollY) - spaceBelow;
-      const widthLimit = (innerWidth - gap) / 2;
+      const widthLimit = (innerWidth - gap) / 2 - 2 * band;
       // On very short windows, keep the sections usable and let the page scroll.
       adjustBoard(board, Math.floor(Math.min(widthLimit, Math.max(360, heightLimit))));
     });
@@ -2627,14 +2689,57 @@
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  async function saveFile(tool = courseTools[toolId]) {
-    const blob = new Blob([JSON.stringify(tool.read(), null, 2)], { type: 'application/json' });
+  // Save writes one project file holding the canvas, the WBS and the milestone plan together.
+  // Open still reads the older single-tool files.
+  const projectFormat = 'pro-manager-project';
+
+  function projectFileName() {
+    const named = [courseTools[toolId], ...Object.values(courseTools)]
+      .map(tool => tool.name()).find(name => !/^Untitled/.test(name));
+    const name = (named || 'Pro Manager project').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').replace(/[. ]+$/, '').slice(0, 85);
+    return (name || 'Pro Manager project') + '.project.json';
+  }
+
+  async function saveFile() {
+    const project = { format: projectFormat, version: 1, tools: {} };
+    for (const [id, tool] of Object.entries(courseTools)) project.tools[id] = tool.read();
+    const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
     try {
-      await download(blob, fileName(tool.extension, tool));
-      flash('Editable ' + tool.unit + ' downloaded');
+      await download(blob, projectFileName());
+      flash('Project saved: canvas, WBS and milestone plan');
     } catch {
       flash('Save was cancelled or blocked.');
     }
+  }
+
+  function storeDraft(id) {
+    const tool = courseTools[id];
+    try {
+      localStorage.setItem(tool.storage, JSON.stringify(tool.read()));
+      tool.status.textContent = 'Draft saved';
+    } catch {
+      tool.status.textContent = 'Use Save to keep a copy';
+    }
+  }
+
+  async function openProjectBundle(projects) {
+    const ids = Object.keys(projects);
+    if (ids.some(id => courseTools[id].hasContents(courseTools[id].read()))) {
+      const choice = await confirmReplace({
+        title: 'Open a different project?',
+        description: 'Opening this file will replace the current drafts in all three tools. Save first if you want to keep an editable copy.',
+        only: 'Open project', save: 'Save and open'
+      });
+      if (choice === 'cancel') return;
+      if (choice === 'save-open') await saveFile();
+    }
+    for (const id of ids) {
+      courseTools[id].show(projects[id]);
+      storeDraft(id);
+    }
+    courseTools[toolId].layout?.();
+    if (toolId === 'wbs') centerWbs();
+    flash('Project opened in all three tools');
   }
 
   function flash(message, action) {
@@ -2722,7 +2827,9 @@
     const copy = board.cloneNode(true);
     copy.removeAttribute('id');
     copy.classList.remove('stacked', 'reflow');
-    copy.style.setProperty('--gap', '78px');
+    copy.style.setProperty('--gap', '40px');
+    copy.style.setProperty('--band', '34px');
+    copy.style.setProperty('--label-size', '18px');
     for (const node of $$('button', copy)) node.remove();
     for (const note of $$('.note', copy)) {
       const editor = $('.editable', note);
@@ -2740,7 +2847,7 @@
     document.body.append(sheet);
     adjustBoard(copy, 500);
     sheet.style.setProperty('--shape', copy.style.getPropertyValue('--shape'));
-    sheet.style.setProperty('--gap', '78px');
+    sheet.style.setProperty('--gap', '40px');
     return sheet;
   }
 
@@ -2901,6 +3008,33 @@
     context.strokeStyle = style.borderTopColor;
     context.lineWidth = 1;
     context.stroke();
+  }
+
+  // Section names on the outlines: each character is drawn where the browser placed it, at its angle.
+  function paintRingText(context, text, origin) {
+    const style = getComputedStyle(text);
+    const matrix = text.getScreenCTM();
+    if (!matrix) return;
+    const scale = Math.hypot(matrix.a, matrix.b);
+    const turn = Math.atan2(matrix.b, matrix.a);
+    context.font = style.fontWeight + ' ' + (parseFloat(style.fontSize) * scale) + 'px ' + style.fontFamily;
+    context.fillStyle = style.fill;
+    context.textAlign = 'left';
+    context.textBaseline = 'alphabetic';
+    if ('letterSpacing' in context) context.letterSpacing = '0px';
+    const characters = text.textContent;
+    for (let index = 0; index < text.getNumberOfChars(); index++) {
+      const character = characters[index];
+      if (!character?.trim()) continue;
+      let start;
+      try { start = text.getStartPositionOfChar(index); } catch { continue; }
+      const point = new DOMPoint(start.x, start.y).matrixTransform(matrix);
+      context.save();
+      context.translate(point.x - origin.left, point.y - origin.top);
+      context.rotate(turn + text.getRotationOfChar(index) * Math.PI / 180);
+      context.fillText(character, 0, 0);
+      context.restore();
+    }
   }
 
   function relativeRect(rect, origin) {
@@ -3075,12 +3209,7 @@
         context.restore();
       }
       paintBullets(context, sheet, rect);
-      for (const label of $$('.zone-label h3', sheet)) {
-        const box = relativeRect(label.getBoundingClientRect(), rect);
-        context.fillStyle = getComputedStyle(label).backgroundColor;
-        context.fillRect(box.x, box.y, box.width, box.height);
-        paintText(context, label, rect);
-      }
+      for (const label of $$('.edge-ring text', sheet)) paintRingText(context, label, rect);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Image unavailable');
       await download(blob, fileName('.png', tool));
@@ -3115,35 +3244,15 @@
     const creating = action === 'new';
     const usingExample = action === 'example';
     if (tool.hasContents(tool.read())) {
-      const dialog = $('#open-dialog');
-      $('#open-title').textContent = usingExample ? 'Use the example?' : (creating ? 'Start a new ' : 'Open a different ') + tool.unit + '?';
-      $('#replace-description').textContent = (usingExample ? 'Using the example' : creating ? 'Starting a new ' + tool.unit : 'Opening this file') +
-        ' will replace the current draft. Download the draft first if you want to keep an editable copy.';
-      $('#replace-only').textContent = usingExample ? 'Use example' : creating ? 'Start new' : 'Open file';
-      $('#replace-save').textContent = usingExample ? 'Save and use example' : creating ? 'Save and start new' : 'Save and open';
-      dialog.returnValue = 'cancel';
-      dialog.showModal();
-      // Current Chrome closes a form-method dialog without firing its close event, so take the
-      // choice from the button press (or Esc) directly; close stays as a fallback.
-      const choice = await new Promise(resolve => {
-        const listening = new AbortController();
-        const finish = value => {
-          listening.abort();
-          if (dialog.open) dialog.close(value);
-          resolve(value);
-        };
-        $('form', dialog).addEventListener('submit', event => {
-          event.preventDefault();
-          finish(event.submitter?.value || 'cancel');
-        }, { signal: listening.signal });
-        dialog.addEventListener('cancel', event => {
-          event.preventDefault();
-          finish('cancel');
-        }, { signal: listening.signal });
-        dialog.addEventListener('close', () => finish(dialog.returnValue || 'cancel'), { signal: listening.signal });
+      const choice = await confirmReplace({
+        title: usingExample ? 'Use the example?' : (creating ? 'Start a new ' : 'Open a different ') + tool.unit + '?',
+        description: (usingExample ? 'Using the example' : creating ? 'Starting a new ' + tool.unit : 'Opening this file') +
+          ' will replace the current draft. Save first if you want to keep an editable copy.',
+        only: usingExample ? 'Use example' : creating ? 'Start new' : 'Open file',
+        save: usingExample ? 'Save and use example' : creating ? 'Save and start new' : 'Save and open'
       });
       if (choice === 'cancel') return;
-      if (choice === 'save-open') saveFile(tool);
+      if (choice === 'save-open') saveFile();
     }
     switchTool(targetId);
     if (location.hash !== '#' + targetId) location.hash = targetId;
@@ -3153,6 +3262,35 @@
       : creating ? 'New ' + tool.unit + ' ready' : tool.unit[0].toUpperCase() + tool.unit.slice(1) + ' opened');
     if (creating) tool.focusName();
     if (targetId === 'wbs' && !creating) centerWbs();
+  }
+
+  async function confirmReplace({ title, description, only, save }) {
+    const dialog = $('#open-dialog');
+    $('#open-title').textContent = title;
+    $('#replace-description').textContent = description;
+    $('#replace-only').textContent = only;
+    $('#replace-save').textContent = save;
+    dialog.returnValue = 'cancel';
+    dialog.showModal();
+    // Current Chrome closes a form-method dialog without firing its close event, so take the
+    // choice from the button press (or Esc) directly; close stays as a fallback.
+    return new Promise(resolve => {
+      const listening = new AbortController();
+      const finish = value => {
+        listening.abort();
+        if (dialog.open) dialog.close(value);
+        resolve(value);
+      };
+      $('form', dialog).addEventListener('submit', event => {
+        event.preventDefault();
+        finish(event.submitter?.value || 'cancel');
+      }, { signal: listening.signal });
+      dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        finish('cancel');
+      }, { signal: listening.signal });
+      dialog.addEventListener('close', () => finish(dialog.returnValue || 'cancel'), { signal: listening.signal });
+    });
   }
 
   const courseTools = {
@@ -3291,12 +3429,12 @@
     add.title = wbs ? 'Add cell' : 'Add text box';
     add.setAttribute('aria-label', add.title);
     $('#new-action span').textContent = 'New ' + tool.unit;
-    $('#open-saved').lastChild.textContent = 'Open saved ' + tool.unit;
+    $('#open-saved').lastChild.textContent = 'Open saved project';
     const open = $('#open-action');
     open.title = 'Open or create a ' + tool.unit;
     open.setAttribute('aria-label', open.title);
     const save = $('#save-action');
-    save.title = 'Save editable ' + tool.unit;
+    save.title = 'Save project (canvas, WBS and milestone plan)';
     save.setAttribute('aria-label', save.title);
     const exportAction = $('#export-action');
     exportAction.title = 'Export ' + tool.unit;
@@ -3485,6 +3623,15 @@
     let project, targetId;
     try {
       const parsed = JSON.parse(await file.text());
+      if (parsed?.format === projectFormat) {
+        const projects = {};
+        for (const [id, data] of Object.entries(parsed.tools || {})) {
+          if (Object.hasOwn(courseTools, id)) projects[id] = courseTools[id].validate(data);
+        }
+        if (!Object.keys(projects).length) throw new Error('Empty project');
+        await openProjectBundle(projects);
+        return;
+      }
       targetId = Object.keys(courseTools).find(id => courseTools[id].format === parsed?.format);
       if (!targetId) throw new Error('Unsupported file');
       project = courseTools[targetId].validate(parsed);
