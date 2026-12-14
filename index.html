@@ -86,16 +86,16 @@
   .board { --shape: 500px; --gap: 40px; --band: 34px; --label-size: 18px; width: max-content; margin-inline: auto; display: grid; grid-template-columns: repeat(2, calc(var(--shape) + 2 * var(--band))); column-gap: var(--gap); align-items: start; position: relative; }
   .board.stacked { grid-template-columns: calc(var(--shape) + 2 * var(--band)); row-gap: 24px; }
   .board.stacked .fit-arrow { display: none; }
-  .diagram { width: calc(var(--shape) + 2 * var(--band)); padding: var(--band); display: flex; flex-direction: column; }
+  .diagram { width: calc(var(--shape) + 2 * var(--band)); padding: var(--band-top, var(--band)) var(--band) var(--band-bottom, var(--band)); display: flex; flex-direction: column; }
   /* The chart names (Value Map, Customer Profile) sit centred under each shape, a step above the section names */
-  .diagram-title { order: 1; margin: 6px 0 0; text-align: center; font-size: 1.125rem; font-weight: 700; line-height: 1.2; letter-spacing: .12em; color: #243f6a; text-transform: uppercase; }
+  .diagram-title { order: 1; margin: 8px 0 0; text-align: center; font-size: 1.3rem; font-weight: 700; line-height: 1.2; letter-spacing: .12em; color: #243f6a; text-transform: uppercase; }
   .shape { width: var(--shape); height: var(--shape); position: relative; }
   .diagram-art, .edge-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .edge-ring { overflow: visible; z-index: 2; }
   .edge-ring text { font-size: var(--ring-font); font-weight: 600; letter-spacing: .01em; }
   .map .edge-ring { fill: var(--ink-blue); }
   .profile .edge-ring { fill: var(--ink-green); }
-  .fit-arrow { position: absolute; left: calc(var(--shape) + 2 * var(--band)); width: var(--gap); top: calc(var(--band) + var(--shape) / 2 - 12px); height: 24px; }
+  .fit-arrow { position: absolute; left: calc(var(--shape) + 2 * var(--band)); width: var(--gap); top: calc(var(--band-top, var(--band)) + var(--shape) / 2 - 12px); height: 24px; }
   .zone { position: absolute; display: grid; gap: 7px; align-content: start; }
   [data-zone="products"] { left: 5%; top: 47%; width: 27%; }
   [data-zone="creators"] { left: 43%; top: 13%; width: 50%; }
@@ -1472,7 +1472,7 @@
       const map = Boolean(shape.closest('.map'));
       const unit = 500 / (shape.offsetWidth || 500);
       const size = labelPx * unit;
-      const gap = 10 * unit;
+      const gap = 5 * unit;
       const names = Object.fromEntries(zones.map(zone => [zone.id, zone.label]));
       let ring = $('.edge-ring', shape);
       if (!ring) {
@@ -1539,13 +1539,18 @@
       const innerWidth = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const narrow = innerWidth < 600;
       const band = narrow ? 26 : 34;
-      const stacked = innerWidth < 920;
+      const stacked = innerWidth < 855;
       const reflow = innerWidth <= 510;
       board.classList.toggle('stacked', stacked);
       board.classList.toggle('reflow', reflow);
-      const gap = Math.min(40, Math.round(innerWidth * .03));
+      // Side by side, the shapes keep their full size: the names only need a slim margin at the
+      // sides and above, and the chart names sit straight under the shapes.
+      const gap = stacked ? Math.min(40, Math.round(innerWidth * .03)) : 26;
+      const sideBand = stacked ? band : 26;
       board.style.setProperty('--gap', gap + 'px');
-      board.style.setProperty('--band', band + 'px');
+      board.style.setProperty('--band', sideBand + 'px');
+      board.style.setProperty('--band-top', sideBand + 'px');
+      board.style.setProperty('--band-bottom', (stacked ? band : 0) + 'px');
       board.style.setProperty('--label-size', (narrow ? 15 : 18) + 'px');
       if (stacked) {
         const size = Math.floor(Math.min(480, innerWidth - 2 * band));
@@ -1559,7 +1564,7 @@
       const { top, bottom } = $('.shape', board).getBoundingClientRect();
       const spaceBelow = workspace.getBoundingClientRect().bottom - bottom;
       const heightLimit = document.documentElement.clientHeight - (top + window.scrollY) - spaceBelow;
-      const widthLimit = (innerWidth - gap) / 2 - 2 * band;
+      const widthLimit = (innerWidth - gap) / 2 - 2 * sideBand;
       // On very short windows, keep the sections usable and let the page scroll.
       adjustBoard(board, Math.floor(Math.min(widthLimit, Math.max(360, heightLimit))));
     });
@@ -2829,6 +2834,8 @@
     copy.classList.remove('stacked', 'reflow');
     copy.style.setProperty('--gap', '40px');
     copy.style.setProperty('--band', '34px');
+    copy.style.setProperty('--band-top', '34px');
+    copy.style.setProperty('--band-bottom', '0px');
     copy.style.setProperty('--label-size', '18px');
     for (const node of $$('button', copy)) node.remove();
     for (const note of $$('.note', copy)) {
