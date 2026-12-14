@@ -614,7 +614,7 @@
     pointer-events: none;
     border: calc(var(--outline-width) * 1px) solid transparent;
     border-radius: inherit;
-    --outline-colour: color-mix(in srgb, #7fa3b6 calc(var(--outline-tint) * 100%), #fff);
+    --outline-colour: color-mix(in srgb, #22566b calc(var(--outline-tint) * 100%), #fff);
     background: linear-gradient(180deg,
       color-mix(in srgb, var(--outline-colour) calc(var(--outline-opacity) * 100%), transparent),
       color-mix(in srgb, var(--outline-colour) calc(var(--outline-opacity) * (1 - var(--outline-fade)) * 100%), transparent)) border-box;
@@ -622,7 +622,19 @@
   }
   [data-look="optical"] .tool-nav a { font-size: var(--header-text); min-height: var(--header-control); }
   [data-look="optical"] .tool-cluster .action { min-height: var(--header-control); }
-  [data-look="optical"] .file-tools .action { width: var(--header-control); }
+  /* Button groups line up with the tabs: the group is the control height, its buttons are
+     inset by 3px. data-groups="open" drops the pills: buttons sit on the glass, groups split by a rule. */
+  [data-look="optical"] .header-inner { --group-inset: 3px; column-gap: 14px; }
+  [data-look="optical"] .tool-cluster:not(.add-drop) { min-height: var(--header-control); padding: 0 var(--group-inset); border-radius: 11px; }
+  [data-look="optical"] .tool-cluster:not(.add-drop) :is(.action, .format-button, select) { min-height: calc(var(--header-control) - var(--group-inset) * 2 - 2px); border-radius: 8px; }
+  [data-look="optical"] .file-tools .action { width: calc(var(--header-control) - 2px); }
+  [data-look="optical"] .header-inner[data-groups="open"] { --group-inset: 0px; column-gap: 10px; }
+  [data-look="optical"] .header-inner[data-groups="open"] .tool-cluster:not(.add-drop) { background: transparent; border-color: transparent; box-shadow: none; padding: 0; }
+  [data-look="optical"] .header-inner[data-groups="open"] .tool-cluster:not(.add-drop) :is(.action, .format-button, select) { min-height: var(--header-control); }
+  [data-look="optical"] .header-inner[data-groups="open"] .file-tools::before {
+    content: ""; align-self: center; width: 1px; height: 22px; margin-right: 8px; background: var(--planner-rule);
+  }
+
   [data-look="optical"] .header-inner::before {
     content: "";
     position: absolute;
@@ -3628,7 +3640,7 @@
     ['--outline-width', 'Outline width', 0, 3, .25, ''],
     ['--outline-opacity', 'Outline opacity', 0, 1, .01, ''],
     ['--outline-fade', 'Outline fade to bottom', 0, 1, .01, ''],
-    ['--outline-tint', 'Outline tint (white to blue-grey)', 0, 1, .01, ''],
+    ['--outline-tint', 'Outline tint (white to dark green)', 0, 1, .01, ''],
     ['--header-control', 'Button height', 30, 44, 1, 'px'],
     ['--header-text', 'Tab text size', 12, 16, .25, 'px']
   ];
@@ -3680,8 +3692,40 @@
       $('.glass-sliders', panel).append(row);
     }
     $('[data-reset]', panel).addEventListener('click', () => { values = { ...defaults }; apply(); });
+    // Outline presets and the button-group style
+    const outlines = {
+      'White outline': { '--outline-width': 1, '--outline-opacity': 1, '--outline-fade': 0, '--outline-tint': 0 },
+      'Dark green': { '--outline-width': 1, '--outline-opacity': .9, '--outline-fade': 0, '--outline-tint': 1 },
+      'Green, fading': { '--outline-width': 1.25, '--outline-opacity': .9, '--outline-fade': .75, '--outline-tint': 1 },
+      'No outline': { '--outline-width': 0 }
+    };
+    const extra = document.createElement('div');
+    extra.className = 'glass-kinds';
+    for (const [kind, preset] of Object.entries(outlines)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = kind;
+      button.addEventListener('click', () => { values = { ...values, ...preset }; apply(); });
+      extra.append(button);
+    }
+    for (const [label, mode] of [['Compact pills', ''], ['No pills', 'open']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        if (mode) plannerHeader.dataset.groups = mode;
+        else delete plannerHeader.dataset.groups;
+        localStorage.setItem('header-glass-groups', mode);
+        headerLens.dataset.key = '';
+        updateHeaderRefraction();
+      });
+      extra.append(button);
+    }
+    $('.glass-sliders', panel).before(extra);
+    if (localStorage.getItem('header-glass-groups')) plannerHeader.dataset.groups = localStorage.getItem('header-glass-groups');
     $('[data-copy]', panel).addEventListener('click', async () => {
-      const text = Object.entries(values).map(([name, value]) => name + ': ' + value + unitOf(name) + ';').join('\n');
+      const text = Object.entries(values).map(([name, value]) => name + ': ' + value + unitOf(name) + ';').join('\n') +
+        '\ngroups: ' + (plannerHeader.dataset.groups === 'open' ? 'no pills' : 'compact pills') + ';';
       try { await navigator.clipboard.writeText(text); flash('Glass settings copied'); }
       catch { flash('Copy failed: ' + text.replace(/\n/g, ' ')); }
     });
