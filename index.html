@@ -2067,9 +2067,39 @@
       marker.remove();
       if (drag) drag.target = null;
     }
+    // Over empty space in a row of cells: drop between the nearest cells in that row.
+    function pickGap(x, y) {
+      let best = null;
+      for (const other of $$('#wbs-chart .wbs-cell[data-parent]')) {
+        if (other === cell || drag.branch.has(other.dataset.node)) continue;
+        const box = other.getBoundingClientRect();
+        if (y < box.top - 14 || y > box.bottom + 14) continue;
+        const distance = x < box.left ? box.left - x : x > box.right ? x - box.right : 0;
+        if (!best || distance < best.distance) best = { other, box, distance };
+      }
+      if (!best) {
+        clearTarget();
+        return;
+      }
+      const place = x < best.box.left + best.box.width / 2 ? 'before' : 'after';
+      setTarget(best.other, place);
+    }
+    function setTarget(hit, place) {
+      const targetId = hit.dataset.node;
+      if (drag.target?.id === targetId && drag.target.place === place) return;
+      clearTarget();
+      drag.target = { cell: hit, id: targetId, place };
+      makeRoom(targetId, place === 'before' ? 16 : -16);
+      hit.dataset.drop = place;
+      marker.style.left = (hit.offsetLeft + (place === 'before' ? -9 : hit.offsetWidth + 5)) + 'px';
+      marker.style.top = hit.offsetTop + 'px';
+      marker.style.height = hit.offsetHeight + 'px';
+      wbsChart.append(marker);
+    }
     function pickTarget(x, y) {
       const hit = document.elementsFromPoint(x, y).find(element => element.matches('#wbs-chart .wbs-cell') && element !== cell);
-      const entry = hit && wbsCells.get(hit.dataset.node);
+      if (!hit) return pickGap(x, y);
+      const entry = wbsCells.get(hit.dataset.node);
       if (!entry || drag.branch.has(hit.dataset.node)) {
         clearTarget();
         return;
