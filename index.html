@@ -158,7 +158,7 @@
   .editable font[size="5"] { font-size: 20px; }
   .editable font[size="6"] { font-size: 24px; }
   .editable font[size="7"] { font-size: 30px; }
-  .remove-note { position: absolute; top: 3px; right: 2px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; border-radius: 4px; color: var(--muted); width: 23px; height: 25px; opacity: 0; }
+  .remove-note { position: absolute; top: 3px; right: 2px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; border-radius: 4px; color: var(--muted); width: 24px; height: 25px; opacity: 0; }
   .note:hover .remove-note, .note:focus-within .remove-note, .note.selected .remove-note { opacity: 1; }
   .remove-note:hover { background: #f9e9eb; color: #973745; }
   .remove-note .icon { width: 14px; height: 14px; }
@@ -167,6 +167,20 @@
   .toast button { color: #fff; background: transparent; border: 1px solid #8294b7; border-radius: 5px; padding: 4px 8px; }
   dialog { width: min(540px, calc(100vw - 30px)); max-height: calc(100dvh - 30px); border: 1px solid #cbd8ef; border-radius: 14px; padding: 25px; color: var(--ink); box-shadow: 0 18px 65px rgb(0 0 0 / 24%); }
   dialog::backdrop { background: #14274770; }
+  /* Motion: dialogs and the toast rise into place; the active tab's pill slides when switching tools */
+  @keyframes rise-in { from { opacity: 0; translate: 0 8px; scale: .985; } }
+  @keyframes fade-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: rise-in .24s cubic-bezier(.16, 1, .3, 1); }
+    dialog[open]::backdrop { animation: fade-in .2s ease-out; }
+    .toast:not([hidden]) { animation: rise-in .22s cubic-bezier(.16, 1, .3, 1); }
+    .tool-nav a[aria-current="page"] { view-transition-name: active-tool; }
+    ::view-transition-group(active-tool) { animation-duration: .34s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open], .toast:not([hidden]) { animation: fade-in .15s ease-out; }
+  }
   .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
   .dialog-head h2, dialog > h2 { margin: 4px 0 12px; font-size: 1.35rem; letter-spacing: -.025em; }
   .dialog-head button { min-width: 34px; min-height: 34px; padding: 0; }
@@ -200,7 +214,7 @@
   .wbs-cell[data-tier="3"] { background: hsl(var(--branch-hue) 53% calc(92% + var(--branch-shade))); }
   .wbs-cell[data-compact] { padding-inline: 8px; }
   .wbs-cell.selected { outline: 2px solid #234bab; outline-offset: 3px; }
-  .wbs-code { display: block; width: fit-content; max-width: calc(100% - 83px); margin: 0 0 4px; overflow-wrap: anywhere; color: #425f88; font-size: .7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .wbs-code { display: block; width: fit-content; max-width: calc(100% - 83px); margin: 0 0 4px; overflow-wrap: anywhere; color: #344f78; font-size: .7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .wbs-cell[data-compact] .wbs-code { max-width: calc(100% - 62px); letter-spacing: -.015em; }
   .wbs-cell[data-tier="1"] .wbs-code { color: #d8e6fc; }
   .wbs-editor.editable { flex: 1; min-height: 27px; padding: 2px 0; }
@@ -210,7 +224,7 @@
   .wbs-cell-actions { display: flex; gap: 1px; position: absolute; right: 5px; top: 5px; }
   .wbs-cell-actions button { background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 0; width: 26px; height: 24px; display: grid; place-items: center; color: #385987; opacity: .8; }
   .wbs-cell[data-compact] .wbs-cell-actions { right: 3px; gap: 0; }
-  .wbs-cell[data-compact] .wbs-cell-actions button { width: 23px; }
+  .wbs-cell[data-compact] .wbs-cell-actions button { width: 24px; }
   .wbs-cell[data-tier="1"] .wbs-cell-actions button { color: #edf4ff; }
   /* The unnumbered top cell: centre its title and keep it clear of the add-child button */
   .wbs-cell[data-tier="1"] { justify-content: center; }
@@ -224,11 +238,11 @@
   .wbs-cell-actions .icon { width: 16px; height: 16px; }
   /* Moving a cell: drag its grip onto another cell. Middle of a cell = make it a child there;
      its left or right edge = place it beside that cell. The whole branch comes along. */
-  .wbs-grip { position: absolute; left: 3px; top: 6px; width: 16px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #385987; opacity: .5; cursor: grab; touch-action: none; user-select: none; }
+  .wbs-grip { position: absolute; left: 1px; top: 4px; width: 24px; height: 26px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #385987; opacity: .5; cursor: grab; touch-action: none; user-select: none; }
   .wbs-cell:hover .wbs-grip, .wbs-grip:focus-visible { opacity: 1; }
   .wbs-grip:hover { background: #758db733; }
   .wbs-grip .icon { width: 13px; height: 13px; }
-  .wbs-cell:has(.wbs-grip) .wbs-code { margin-left: 12px; }
+  .wbs-cell:has(.wbs-grip) .wbs-code { margin-left: 16px; }
   .wbs-cell[data-moving] { z-index: 8; cursor: grabbing; box-shadow: 0 18px 36px -14px #1e3a5070; }
   .wbs-cell[data-moving] .wbs-grip { cursor: grabbing; opacity: 1; }
   .wbs-cell[data-moving-branch] { opacity: .35; }
@@ -281,7 +295,7 @@
   .planner-add-row .icon { width: 16px; height: 16px; stroke-width: 2.2; }
   .planner-delete .icon { width: 15px; height: 15px; }
   /* Row reordering: a grip at the start of each row; drag it, or focus it and use the arrow keys */
-  .planner-grip { flex: none; display: grid; place-items: center; width: 20px; height: 30px; margin-left: -6px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #435d85; opacity: .55; cursor: grab; touch-action: none; user-select: none; }
+  .planner-grip { flex: none; display: grid; place-items: center; width: 24px; height: 30px; margin-left: -8px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #435d85; opacity: .55; cursor: grab; touch-action: none; user-select: none; }
   .planner-row:hover .planner-grip, .planner-grip:focus-visible, .planner-row[data-reordering] .planner-grip { opacity: 1; }
   .planner-grip:hover { background: #e4edfc; }
   .planner-grip .icon { width: 14px; height: 14px; }
@@ -469,7 +483,7 @@
   body[data-look="optical"] {
     --planner-page: #eaf3f7;
     --planner-ink: #19394b;
-    --planner-quiet: #3a5b6d;
+    --planner-quiet: #2f4f60;
     --planner-rule: #a6c2ce;
     --planner-surface: #f6fcff;
     --planner-calendar: #e1eef5;
@@ -743,7 +757,7 @@
     line-height: 1.15;
     letter-spacing: -.025em;
   }
-  [data-look="optical"] .workspace-intro .title-field input::placeholder { font-weight: 500; color: #6a8796; }
+  [data-look="optical"] .workspace-intro .title-field input::placeholder { font-weight: 500; color: #56717f; }
   [data-look="optical"] .workspace-intro .project { margin-top: 0; min-height: 48px; }
   [data-look="optical"] .workspace-intro .workspace-title {
     margin: 4px 0 0;
@@ -759,7 +773,7 @@
     min-width: 0;
     max-width: 68ch;
     margin: 2px 0 0;
-    color: #4d6b7b;
+    color: #2f4d5e;
     font-size: .875rem;
     line-height: 1.5;
     text-wrap: pretty;
@@ -1215,6 +1229,19 @@
   let plannerDrag;
   let toolId = 'canvas';
 
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const settle = 'cubic-bezier(.16, 1, .3, 1)';
+
+  // Something the person just added eases into place; with reduced motion it only fades in.
+  // Uses the individual translate/scale properties so positioned elements keep their own transform.
+  function arrive(element) {
+    if (!element?.animate) return;
+    element.animate(reduceMotion.matches
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ opacity: 0, translate: '0 6px', scale: '.98' }, { opacity: 1, translate: '0 0', scale: '1' }],
+    { duration: 220, easing: settle });
+  }
+
   function makeButton(className, label, iconName, text) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -1330,6 +1357,7 @@
     updateZone(zone);
     if (focus) {
       queueSave();
+      arrive(note);
       editor.focus({ preventScroll: true });
       editor.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
@@ -1700,7 +1728,7 @@
         }
         cell.append(actions);
         if (parent) {
-          const grip = makeButton('wbs-grip', 'Move cell ' + code + ': drag onto another cell', 'grip');
+          const grip = makeButton('wbs-grip', 'Move cell ' + code + ': drag onto another cell, or use the left and right arrow keys', 'grip');
           cell.prepend(grip);
           bindWbsMove(grip, cell, node.id);
         }
@@ -1722,9 +1750,32 @@
     return cells;
   }
 
-  function renderWbs() {
+  function renderWbs({ animate = false } = {}) {
+    const before = animate ? new Map($$('.wbs-cell', wbsChart).map(cell => [cell.dataset.node, cell.getBoundingClientRect()])) : null;
     wbsCells = renderWbsTree(wbsChart, wbsRoot, true);
     sizeWbsChart();
+    if (before) glideWbs(before);
+  }
+
+  // The tree is rebuilt on every change, so each cell is played back from its old position.
+  // Connecting lines fade in rather than stretch. Reduced motion: only new cells fade in.
+  function glideWbs(before) {
+    for (const cell of $$('.wbs-cell', wbsChart)) {
+      const old = before.get(cell.dataset.node);
+      if (!old) {
+        arrive(cell);
+        continue;
+      }
+      if (reduceMotion.matches) continue;
+      const now = cell.getBoundingClientRect();
+      const dx = old.left - now.left;
+      const dy = old.top - now.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1) continue;
+      cell.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 380, easing: settle });
+    }
+    if (!reduceMotion.matches) {
+      for (const links of $$('.wbs-links', wbsChart.parentElement)) links.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
+    }
   }
 
   function packWbsBranch(node, spacing) {
@@ -1927,7 +1978,7 @@
     if (kind === 'child') node.children.push(added);
     else parent.children.splice(parent.children.indexOf(node) + 1, 0, added);
     selectEditor(null);
-    renderWbs();
+    renderWbs({ animate: true });
     focusWbs(added.id);
     queueSave();
   }
@@ -1950,7 +2001,7 @@
       siblings.splice(siblings.indexOf(target.node) + (place === 'after' ? 1 : 0), 0, node);
     }
     selectEditor(null);
-    renderWbs();
+    renderWbs({ animate: true });
     queueSave();
     flash('Cell moved', () => {
       syncWbs();
@@ -1958,7 +2009,7 @@
       holder?.children.splice(holder.children.indexOf(node), 1);
       parent.children.splice(from, 0, node);
       selectEditor(null);
-      renderWbs();
+      renderWbs({ animate: true });
       queueSave();
       flash('Move undone');
     });
@@ -1966,6 +2017,17 @@
 
   function bindWbsMove(grip, cell, id) {
     let drag = null;
+    grip.addEventListener('keydown', event => {
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const { node, parent } = wbsCells.get(id) || {};
+      if (!parent) return;
+      const neighbour = parent.children[parent.children.indexOf(node) + step];
+      if (!neighbour) return;
+      moveWbsCell(id, neighbour.id, step < 0 ? 'before' : 'after');
+      $('.wbs-cell[data-node="' + id + '"] .wbs-grip', wbsChart)?.focus({ preventScroll: true });
+    });
     const marker = document.createElement('div');
     marker.className = 'wbs-drop-marker';
     function clearTarget() {
@@ -2515,6 +2577,7 @@
     plannerView = plannerBounds(plannerRows, plannerView);
     renderPlanner();
     plannerRowControl(index, '.planner-label').focus();
+    arrive(plannerRowControl(index, '.planner-label')?.closest('.planner-row'));
     queueSave();
   }
 
@@ -3416,8 +3479,16 @@
     }
   }
 
+  // Switching tools crossfades the page while the active tab's pill slides across (View Transitions,
+  // where supported). Reduced motion, or no support: the switch is instant.
   function switchTool(id) {
     if (id === toolId) return;
+    if (document.startViewTransition && !reduceMotion.matches && document.visibilityState === 'visible') {
+      document.startViewTransition(() => showTool(id));
+    } else showTool(id);
+  }
+
+  function showTool(id) {
     if (saveTimer) saveDraft();
     closePopup();
     selectEditor(null);
