@@ -82,47 +82,34 @@
   .select-wrap .select-icon { left: 8px; right: auto; width: 16px; height: 16px; }
   .format-context { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
   .stage { overflow-x: auto; padding: 10px 12px 8px; }
-  /* --band is the margin around each shape where its section names sit, on the outline itself */
-  .board { --shape: 500px; --gap: 40px; --band: 34px; --label-size: 18px; width: max-content; margin-inline: auto; display: grid; grid-template-columns: repeat(2, calc(var(--shape) + 2 * var(--band))); column-gap: var(--gap); align-items: start; position: relative; }
-  .board.stacked { grid-template-columns: calc(var(--shape) + 2 * var(--band)); row-gap: 24px; }
+  .board { --shape: 500px; --gap: 78px; --label-size: 18px; width: max-content; margin-inline: auto; display: grid; grid-template-columns: repeat(2, var(--shape)); column-gap: var(--gap); align-items: start; position: relative; }
+  .board.stacked { grid-template-columns: var(--shape); row-gap: 24px; }
   .board.stacked .fit-arrow { display: none; }
-  .diagram { width: calc(var(--shape) + 2 * var(--band)); padding: var(--band-top, var(--band)) var(--band) var(--band-bottom, var(--band)); display: flex; flex-direction: column; }
+  .diagram { width: var(--shape); display: flex; flex-direction: column; }
   /* The chart names (Value Map, Customer Profile) sit centred under each shape, a step above the section names */
   .diagram-title { order: 1; margin: 8px 0 0; text-align: center; font-size: 1.3rem; font-weight: 700; line-height: 1.2; letter-spacing: .12em; color: #243f6a; text-transform: uppercase; }
   .shape { width: var(--shape); height: var(--shape); position: relative; }
   .diagram-art, .edge-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .edge-ring { overflow: visible; z-index: 2; }
-  .edge-ring text { font-size: var(--ring-font); font-weight: 600; letter-spacing: .01em; }
-  .edge-ring.inside { z-index: auto; }
-  .edge-ring.inside text { opacity: .5; }
-  .labels-inside [data-edge="products"] { left: 7.5%; }
-  .labels-inside [data-edge="jobs"] { right: 12%; }
-  .labels-inside [data-zone="products"] { left: 8.5%; width: 25%; }
-  .labels-inside [data-zone="jobs"] { width: 26%; }
+  /* Section names run just inside each outline, faded like the section symbols, beneath the text boxes */
+  .edge-ring text { font-size: var(--ring-font); font-weight: 600; letter-spacing: .01em; opacity: .5; }
   .map .edge-ring { fill: var(--ink-blue); }
   .profile .edge-ring { fill: var(--ink-green); }
-  .fit-arrow { position: absolute; left: calc(var(--shape) + 2 * var(--band)); width: var(--gap); top: calc(var(--band-top, var(--band)) + var(--shape) / 2 - 12px); height: 24px; }
+  .fit-arrow { position: absolute; left: var(--shape); width: var(--gap); top: calc(var(--shape) / 2 - 12px); height: 24px; }
   .zone { position: absolute; display: grid; gap: 7px; align-content: start; }
-  .label-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid #c9d4e6; border-radius: 8px; background: #ffffffa6; font-size: .78rem; color: #4a5d78; }
-  .label-switch span { padding: 0 6px 0 7px; }
-  .label-switch button { min-height: 26px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-  .label-switch button[aria-pressed="true"] { background: #fff; color: #1f3556; font-weight: 600; box-shadow: 0 1px 3px #1f355626; }
-  .label-switch button:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 1px; }
-  @media print { .label-switch { display: none; } }
-  [data-zone="products"] { left: 5%; top: 47%; width: 27%; }
+  [data-zone="products"] { left: 8.5%; top: 47%; width: 25%; }
   [data-zone="creators"] { left: 43%; top: 13%; width: 50%; }
   [data-zone="relievers"] { left: 43%; top: 60%; width: 50%; }
   [data-zone="gains"] { left: 17%; top: 20%; width: 43%; }
   [data-zone="pains"] { left: 17%; top: 62%; width: 44%; }
-  [data-zone="jobs"] { left: 63%; top: 52%; width: 31%; }
+  [data-zone="jobs"] { left: 63%; top: 52%; width: 26%; }
   .edge-labels { position: absolute; inset: 0 0 auto; height: var(--shape); pointer-events: none; z-index: 3; }
   .zone-label { position: absolute; pointer-events: auto; }
-  [data-edge="products"] { left: 3.2%; top: 34%; max-width: 30%; }
+  [data-edge="products"] { left: 7.5%; top: 34%; max-width: 30%; }
   [data-edge="creators"] { right: 3.2%; top: 3.2%; }
   [data-edge="relievers"] { right: 3.2%; bottom: 3.2%; }
   [data-edge="gains"] { left: 35%; top: 5%; }
   [data-edge="pains"] { left: 35%; bottom: 5%; }
-  [data-edge="jobs"] { right: 4.4%; top: 37%; max-width: 27%; }
+  [data-edge="jobs"] { right: 12%; top: 37%; max-width: 27%; }
   :is([data-edge="creators"], [data-edge="relievers"], [data-edge="jobs"]) { text-align: right; }
   .zone-label { display: flex; }
   .zone-label .zone-head { display: contents; }
@@ -130,7 +117,7 @@
   .board.reflow .shape { height: auto; padding-top: var(--shape); }
   .board.reflow :is(.diagram-art, .edge-ring) { height: var(--shape); }
   /* On phones the notes list below the shape, so the chart name leads instead of trailing them */
-  .board.reflow .diagram-title { order: -1; margin: 0 0 calc(var(--band) - 2px); }
+  .board.reflow .diagram-title { order: -1; margin: 0 0 10px; }
   .board.reflow .zone { position: static; width: auto; padding: 12px 0 0; }
   .board.reflow .zone:not(.filled) { display: none; }
   .zone-head { min-height: 20px; display: flex; align-items: center; gap: 5px; }
@@ -457,7 +444,9 @@
   [data-look] #planner-extend { background: var(--planner-surface); border-color: var(--planner-rule); color: var(--planner-ink); }
   [data-look] .workspace .wbs-example-action:hover,
   [data-look] #planner-extend:hover { background: var(--look-hover, var(--planner-calendar)); }
-  [data-look] #canvas-workspace .diagram-title { color: var(--planner-ink); }
+  [data-look] #canvas-workspace .diagram-title { color: var(--planner-ink); font-weight: 750; }
+  /* Chart names sit a clear step below their shapes (on phones they lead instead) */
+  #canvas-workspace .board:not(.reflow) .diagram-title { margin-top: 18px; }
   [data-look] .planner-panel { border-color: var(--planner-rule); }
   [data-look] .planner-summary { background: var(--planner-surface); padding: 11px 15px; }
   [data-look] .planner-summary strong { color: var(--planner-ink); }
@@ -938,11 +927,6 @@
         <button type="button" id="rename-action" class="icon-button edit-title" aria-label="Rename canvas" title="Rename canvas"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
       </div>
       <div class="intro-actions">
-        <div class="label-switch" role="group" aria-label="Section names">
-          <span>Section names</span>
-          <button type="button" data-labels="outside" aria-pressed="true">Outside</button>
-          <button type="button" data-labels="inside" aria-pressed="false">Inside</button>
-        </div>
         <div class="status" title="Drafts are kept in this browser when local storage is available"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="save-status">Draft saved</span></div>
         <label class="look-picker" hidden>Appearance
           <select class="look-select" data-for="canvas">
@@ -1475,101 +1459,64 @@
     });
   }
 
-  // Section names follow each outline: along the square's edges, and around the circle on arcs.
-  // Drawn in the shapes' 500-unit space, with sizes converted so the text stays the same pixel size.
+  // Section names follow each outline from just inside it: along the square's edges, and on arcs
+  // around the circle. Drawn in the shapes' 500-unit space, with sizes converted so the text stays
+  // the same pixel size. Gain Creators sits left of its add button; Pains sits clear of its text boxes.
   function polar(radius, degrees) {
     const angle = degrees * Math.PI / 180;
     return [250 + radius * Math.cos(angle), 250 + radius * Math.sin(angle)];
   }
 
-  const labelStyleKey = 'value-proposition-canvas:labels';
-  let labelStyle = 'outside';
-  try { if (localStorage.getItem(labelStyleKey) === 'inside') labelStyle = 'inside'; } catch {}
-
   function drawEdgeLabels(target) {
-    const style = getComputedStyle(target);
-    const labelPx = parseFloat(style.getPropertyValue('--label-size')) || 18;
-    const inside = (target.dataset.labels || labelStyle) === 'inside';
+    const labelPx = parseFloat(getComputedStyle(target).getPropertyValue('--label-size')) || 18;
+    const names = Object.fromEntries(zones.map(zone => [zone.id, zone.label.replace(/&/g, '&amp;')]));
     for (const shape of $$('.shape', target)) {
-      const map = Boolean(shape.closest('.map'));
       const unit = 500 / (shape.offsetWidth || 500);
       const size = labelPx * unit;
       const gap = 5 * unit;
-      const names = Object.fromEntries(zones.map(zone => [zone.id, zone.label]));
+      const cap = size * .72;
       let ring = $('.edge-ring', shape);
       if (!ring) {
         ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        ring.setAttribute('class', 'edge-ring');
         ring.setAttribute('viewBox', '0 0 500 500');
         ring.setAttribute('aria-hidden', 'true');
-        // Right after the drawing, so inside names sit beneath the text boxes
+        // Right after the drawing, so the names sit beneath the text boxes
         $('.diagram-art', shape).after(ring);
       }
-      ring.setAttribute('class', inside ? 'edge-ring inside' : 'edge-ring');
-      target.classList.toggle('labels-inside', inside);
-      const text = (label, attributes) => '<text text-anchor="middle"' + attributes + '>' + label.replace(/&/g, '&amp;') + '</text>';
       ring.style.setProperty('--ring-font', size + 'px');
-      if (inside) {
-        // Same places as outside, mirrored just within the outline (cap height ~ .72 of the size).
-        // Gain Creators shifts left of its add button; the circle names keep clear of the text boxes.
-        const cap = size * .72;
-        if (map) {
-          ring.innerHTML =
-            text(names.creators, ' x="300" y="' + (2 + gap + cap) + '"') +
-            text(names.products, ' transform="translate(' + (2 + gap + cap) + ' 250) rotate(-90)"') +
-            text(names.relievers, ' transform="translate(' + (498 - gap - cap) + ' 374) rotate(90)"');
-        } else {
-          const upper = 248 - gap - cap;
-          const lower = 248 - gap;
-          const arc = (id, radius, centre, clockwise) => {
-            const [x1, y1] = polar(radius, centre + (clockwise ? -80 : 80));
-            const [x2, y2] = polar(radius, centre + (clockwise ? 80 : -80));
-            return '<path id="ring-' + id + '" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + radius.toFixed(1) + ' ' + radius.toFixed(1) +
-              ' 0 0 ' + (clockwise ? 1 : 0) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none"/>';
-          };
-          const onArc = (id, label) => '<text text-anchor="middle"><textPath href="#ring-' + id + '" startOffset="50%">' +
-            label.replace(/&/g, '&amp;') + '</textPath></text>';
-          const owner = (target.id ? '' : 'x') + 'in-';
-          ring.innerHTML = '<defs>' + arc(owner + 'gains', upper, -120, true) + arc(owner + 'jobs', upper, 0, true) +
-            arc(owner + 'pains', lower, 150, false) + '</defs>' +
-            onArc(owner + 'gains', names.gains) + onArc(owner + 'jobs', names.jobs) + onArc(owner + 'pains', names.pains);
+      const text = (label, attributes) => '<text text-anchor="middle"' + attributes + '>' + label + '</text>';
+      if (shape.closest('.map')) {
+        ring.innerHTML =
+          text(names.creators, ' x="300" y="' + (2 + gap + cap) + '"') +
+          text(names.products, ' transform="translate(' + (2 + gap + cap) + ' 250) rotate(-90)"') +
+          text(names.relievers, ' transform="translate(' + (498 - gap - cap) + ' 374) rotate(90)"');
+        // On small shapes, slide Gain Creators left until it clears its add button
+        const button = $('[data-edge="creators"]', shape.closest('.diagram'));
+        const creators = $('text', ring);
+        if (button?.offsetWidth && creators.getComputedTextLength) {
+          const limit = 498 - (button.offsetWidth + shape.offsetWidth * .032 + 10) * unit;
+          const half = creators.getComputedTextLength() / 2;
+          if (300 + half > limit) creators.setAttribute('x', Math.max(60 + half, limit - half).toFixed(1));
         }
         continue;
       }
-      if (map) {
-        ring.innerHTML =
-          text(names.creators, ' x="374" y="' + (1 - gap) + '"') +
-          text(names.products, ' transform="translate(' + (1 - gap) + ' 250) rotate(-90)"') +
-          text(names.relievers, ' transform="translate(' + (499 + gap) + ' 374) rotate(90)"');
-      } else {
-        // Clockwise arcs carry text upright over the top and down the right side; the lower arc
-        // runs the other way so its text stays upright, with the baseline pushed out by a cap height.
-        const outer = 249 + gap;
-        const lower = outer + size * .72;
-        const arc = (id, radius, centre, clockwise) => {
-          const [x1, y1] = polar(radius, centre + (clockwise ? -80 : 80));
-          const [x2, y2] = polar(radius, centre + (clockwise ? 80 : -80));
-          return '<path id="ring-' + id + '" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + radius.toFixed(1) + ' ' + radius.toFixed(1) +
-            ' 0 0 ' + (clockwise ? 1 : 0) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none"/>';
-        };
-        const onArc = (id, label) => '<text text-anchor="middle"><textPath href="#ring-' + id + '" startOffset="50%">' +
-          label.replace(/&/g, '&amp;') + '</textPath></text>';
-        const owner = target.id ? '' : 'x';
-        ring.innerHTML = '<defs>' + arc(owner + 'gains', outer, -120, true) + arc(owner + 'jobs', outer, 0, true) +
-          arc(owner + 'pains', lower, 130, false) + '</defs>' +
-          onArc(owner + 'gains', names.gains) + onArc(owner + 'jobs', names.jobs) + onArc(owner + 'pains', names.pains);
-      }
+      // Clockwise arcs keep text upright over the top and down the right; the lower arc runs the
+      // other way so Pains stays upright, its baseline on the outer side.
+      const arc = (id, radius, centre, clockwise) => {
+        const [x1, y1] = polar(radius, centre + (clockwise ? -80 : 80));
+        const [x2, y2] = polar(radius, centre + (clockwise ? 80 : -80));
+        return '<path id="' + id + '" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + radius.toFixed(1) + ' ' + radius.toFixed(1) +
+          ' 0 0 ' + (clockwise ? 1 : 0) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none"/>';
+      };
+      const onArc = (id, label) => '<text text-anchor="middle"><textPath href="#' + id + '" startOffset="50%">' + label + '</textPath></text>';
+      const owner = target.id ? 'ring-' : 'export-ring-';
+      const upper = 248 - gap - cap;
+      ring.innerHTML = '<defs>' + arc(owner + 'gains', upper, -120, true) + arc(owner + 'jobs', upper, 0, true) +
+        arc(owner + 'pains', 248 - gap, 150, false) + '</defs>' +
+        onArc(owner + 'gains', names.gains) + onArc(owner + 'jobs', names.jobs) + onArc(owner + 'pains', names.pains);
     }
   }
-
-  function setLabelStyle(value) {
-    labelStyle = value === 'inside' ? 'inside' : 'outside';
-    try { localStorage.setItem(labelStyleKey, labelStyle); } catch {}
-    for (const button of $$('.label-switch button')) button.setAttribute('aria-pressed', String(button.dataset.labels === labelStyle));
-    drawEdgeLabels(board);
-  }
-
-  for (const button of $$('.label-switch button')) button.addEventListener('click', () => setLabelStyle(button.dataset.labels));
-  for (const button of $$('.label-switch button')) button.setAttribute('aria-pressed', String(button.dataset.labels === labelStyle));
 
   function adjustBoard(target, startingSize) {
     let size = Math.ceil(startingSize);
@@ -1598,23 +1545,15 @@
       if (movingNote || workspace.hidden) return;
       const style = getComputedStyle(stage);
       const innerWidth = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const narrow = innerWidth < 600;
-      const band = narrow ? 26 : 34;
       const stacked = innerWidth < 855;
       const reflow = innerWidth <= 510;
       board.classList.toggle('stacked', stacked);
       board.classList.toggle('reflow', reflow);
-      // Side by side, the shapes keep their full size: the names only need a slim margin at the
-      // sides and above, and the chart names sit straight under the shapes.
-      const gap = stacked ? Math.min(40, Math.round(innerWidth * .03)) : 26;
-      const sideBand = stacked ? band : 26;
+      const gap = Math.min(78, Math.round(innerWidth * .065));
       board.style.setProperty('--gap', gap + 'px');
-      board.style.setProperty('--band', sideBand + 'px');
-      board.style.setProperty('--band-top', sideBand + 'px');
-      board.style.setProperty('--band-bottom', (stacked ? band : 0) + 'px');
-      board.style.setProperty('--label-size', (narrow ? 15 : 18) + 'px');
+      board.style.setProperty('--label-size', (innerWidth < 600 ? 15 : 18) + 'px');
       if (stacked) {
-        const size = Math.floor(Math.min(480, innerWidth - 2 * band));
+        const size = Math.floor(Math.min(480, innerWidth));
         if (reflow) {
           board.style.setProperty('--shape', size + 'px');
           drawEdgeLabels(board);
@@ -1625,7 +1564,7 @@
       const { top, bottom } = $('.shape', board).getBoundingClientRect();
       const spaceBelow = workspace.getBoundingClientRect().bottom - bottom;
       const heightLimit = document.documentElement.clientHeight - (top + window.scrollY) - spaceBelow;
-      const widthLimit = (innerWidth - gap) / 2 - 2 * sideBand;
+      const widthLimit = (innerWidth - gap) / 2;
       // On very short windows, keep the sections usable and let the page scroll.
       adjustBoard(board, Math.floor(Math.min(widthLimit, Math.max(360, heightLimit))));
     });
@@ -2893,10 +2832,7 @@
     const copy = board.cloneNode(true);
     copy.removeAttribute('id');
     copy.classList.remove('stacked', 'reflow');
-    copy.style.setProperty('--gap', '40px');
-    copy.style.setProperty('--band', '34px');
-    copy.style.setProperty('--band-top', '34px');
-    copy.style.setProperty('--band-bottom', '0px');
+    copy.style.setProperty('--gap', '78px');
     copy.style.setProperty('--label-size', '18px');
     for (const node of $$('button', copy)) node.remove();
     for (const note of $$('.note', copy)) {
@@ -2915,7 +2851,7 @@
     document.body.append(sheet);
     adjustBoard(copy, 500);
     sheet.style.setProperty('--shape', copy.style.getPropertyValue('--shape'));
-    sheet.style.setProperty('--gap', '40px');
+    sheet.style.setProperty('--gap', '78px');
     return sheet;
   }
 
@@ -3259,7 +3195,7 @@
       }
       if (sheet.classList.contains('planner-export')) paintPlannerPanel(context, sheet, rect);
       for (const art of $$('.diagram-art, .fit-arrow, .wbs-links', sheet)) await paintArt(context, art, rect);
-      for (const label of $$('.edge-ring.inside text', sheet)) paintRingText(context, label, rect);
+      for (const label of $$('.edge-ring text', sheet)) paintRingText(context, label, rect);
       for (const shape of $$('.note, .wbs-cell, .planner-period', sheet)) paintShape(context, shape, rect);
       const text = '.sheet-app-name, .sheet-title, .diagram-title span, .editable, .attribution, .wbs-code,' +
         ' .planner-row:first-child .planner-meta, .planner-tick, .planner-label, .planner-dates';
@@ -3280,7 +3216,6 @@
         context.restore();
       }
       paintBullets(context, sheet, rect);
-      for (const label of $$('.edge-ring:not(.inside) text', sheet)) paintRingText(context, label, rect);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Image unavailable');
       await download(blob, fileName('.png', tool));
