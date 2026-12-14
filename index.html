@@ -93,16 +93,24 @@
   .diagram-art, .edge-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .edge-ring { overflow: visible; z-index: 2; }
   .edge-ring text { font-size: var(--ring-font); font-weight: 600; letter-spacing: .01em; }
+  .edge-ring.inside { z-index: auto; }
+  .edge-ring.inside text { opacity: .5; font-weight: 650; }
   .map .edge-ring { fill: var(--ink-blue); }
   .profile .edge-ring { fill: var(--ink-green); }
   .fit-arrow { position: absolute; left: calc(var(--shape) + 2 * var(--band)); width: var(--gap); top: calc(var(--band-top, var(--band)) + var(--shape) / 2 - 12px); height: 24px; }
   .zone { position: absolute; display: grid; gap: 7px; align-content: start; }
+  .label-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid #c9d4e6; border-radius: 8px; background: #ffffffa6; font-size: .78rem; color: #4a5d78; }
+  .label-switch span { padding: 0 6px 0 7px; }
+  .label-switch button { min-height: 26px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .label-switch button[aria-pressed="true"] { background: #fff; color: #1f3556; font-weight: 600; box-shadow: 0 1px 3px #1f355626; }
+  .label-switch button:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 1px; }
+  @media print { .label-switch { display: none; } }
   [data-zone="products"] { left: 5%; top: 47%; width: 27%; }
   [data-zone="creators"] { left: 43%; top: 13%; width: 50%; }
   [data-zone="relievers"] { left: 43%; top: 60%; width: 50%; }
   [data-zone="gains"] { left: 17%; top: 20%; width: 43%; }
   [data-zone="pains"] { left: 17%; top: 62%; width: 44%; }
-  [data-zone="jobs"] { left: 70%; top: 53%; width: 24%; }
+  [data-zone="jobs"] { left: 63%; top: 52%; width: 31%; }
   .edge-labels { position: absolute; inset: 0 0 auto; height: var(--shape); pointer-events: none; z-index: 3; }
   .zone-label { position: absolute; pointer-events: auto; }
   [data-edge="products"] { left: 3.2%; top: 34%; max-width: 30%; }
@@ -926,6 +934,11 @@
         <button type="button" id="rename-action" class="icon-button edit-title" aria-label="Rename canvas" title="Rename canvas"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
       </div>
       <div class="intro-actions">
+        <div class="label-switch" role="group" aria-label="Section names">
+          <span>Section names</span>
+          <button type="button" data-labels="outside" aria-pressed="true">Outside</button>
+          <button type="button" data-labels="inside" aria-pressed="false">Inside</button>
+        </div>
         <div class="status" title="Drafts are kept in this browser when local storage is available"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="save-status">Draft saved</span></div>
         <label class="look-picker" hidden>Appearance
           <select class="look-select" data-for="canvas">
@@ -970,10 +983,10 @@
           <h2 class="diagram-title"><span>Customer Profile</span></h2>
           <div class="shape">
             <svg class="diagram-art" viewBox="0 0 500 500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-              <path d="M250 250H2A248 248 0 0 1 425.36 74.64Z" fill="#eff8f5"/>
-              <path d="M250 250 425.36 74.64a248 248 0 0 1 0 350.72Z" fill="#e9f5f0"/>
-              <path d="M250 250 425.36 425.36A248 248 0 0 1 2 250Z" fill="#edf7f3"/>
-              <path d="M2 250h248l175.36-175.36M250 250l175.36 175.36" fill="none" stroke="#89b1a6" stroke-width="1.3"/>
+              <path d="M250 250H2A248 248 0 0 1 374 35.22Z" fill="#eff8f5"/>
+              <path d="M250 250 374 35.22A248 248 0 0 1 374 464.78Z" fill="#e9f5f0"/>
+              <path d="M250 250 374 464.78A248 248 0 0 1 2 250Z" fill="#edf7f3"/>
+              <path d="M2 250h248l124-214.78M250 250l124 214.78" fill="none" stroke="#89b1a6" stroke-width="1.3"/>
               <circle cx="250" cy="250" r="248" fill="none" stroke="#558f7f" stroke-width="2.1"/>
               <g fill="none" stroke="#548d80" stroke-width="2.1" opacity=".26" stroke-linecap="round" stroke-linejoin="round">
                 <g transform="translate(202 163)"><circle cx="23" cy="23" r="22"/><path d="M11 26a13 13 0 0 0 24 0m-24-9q3-5 6 0m12 0q3-5 6 0"/></g>
@@ -1180,7 +1193,7 @@
     { id: 'relievers', label: 'Pain Relievers', side: 'map', ratio: .34 },
     { id: 'gains', label: 'Gains', side: 'profile', ratio: .18 },
     { id: 'pains', label: 'Pains', side: 'profile', ratio: .21 },
-    { id: 'jobs', label: 'Customer Jobs / Tasks', side: 'profile', ratio: .15 }
+    { id: 'jobs', label: 'Customer Jobs / Tasks', side: 'profile', ratio: .2 }
   ];
   // Text boxes always use IBM Plex Sans; any font picked in older files is stripped on load.
   const allowedFonts = [];
@@ -1465,9 +1478,23 @@
     return [250 + radius * Math.cos(angle), 250 + radius * Math.sin(angle)];
   }
 
+  // Inside, each name sits just above its section's faded symbol and scales with the shape.
+  const insideLabels = {
+    creators: [410, [158], ['Gain Creators']],
+    relievers: [410, [382], ['Pain Relievers']],
+    products: [108, [272], ['Products & Services']],
+    gains: [225, [150], ['Gains']],
+    pains: [225, [378], ['Pains']],
+    jobs: [406, [256, 278], ['Customer', 'Jobs / Tasks']]
+  };
+  const labelStyleKey = 'value-proposition-canvas:labels';
+  let labelStyle = 'outside';
+  try { if (localStorage.getItem(labelStyleKey) === 'inside') labelStyle = 'inside'; } catch {}
+
   function drawEdgeLabels(target) {
     const style = getComputedStyle(target);
     const labelPx = parseFloat(style.getPropertyValue('--label-size')) || 18;
+    const inside = (target.dataset.labels || labelStyle) === 'inside';
     for (const shape of $$('.shape', target)) {
       const map = Boolean(shape.closest('.map'));
       const unit = 500 / (shape.offsetWidth || 500);
@@ -1477,13 +1504,23 @@
       let ring = $('.edge-ring', shape);
       if (!ring) {
         ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        ring.setAttribute('class', 'edge-ring');
         ring.setAttribute('viewBox', '0 0 500 500');
         ring.setAttribute('aria-hidden', 'true');
-        shape.append(ring);
+        // Right after the drawing, so inside names sit beneath the text boxes
+        $('.diagram-art', shape).after(ring);
+      }
+      ring.setAttribute('class', inside ? 'edge-ring inside' : 'edge-ring');
+      const text = (label, attributes) => '<text text-anchor="middle"' + attributes + '>' + label.replace(/&/g, '&amp;') + '</text>';
+      if (inside) {
+        ring.style.setProperty('--ring-font', '17px');
+        ring.innerHTML = zones.filter(zone => (zone.side === 'map') === map).map(zone => {
+          const [x, rows, lines] = insideLabels[zone.id];
+          return '<text text-anchor="middle">' + lines.map((line, index) =>
+            '<tspan x="' + x + '" y="' + rows[index] + '">' + line.replace(/&/g, '&amp;') + '</tspan>').join('') + '</text>';
+        }).join('');
+        continue;
       }
       ring.style.setProperty('--ring-font', size + 'px');
-      const text = (label, attributes) => '<text text-anchor="middle"' + attributes + '>' + label.replace(/&/g, '&amp;') + '</text>';
       if (map) {
         ring.innerHTML =
           text(names.creators, ' x="374" y="' + (1 - gap) + '"') +
@@ -1503,12 +1540,22 @@
         const onArc = (id, label) => '<text text-anchor="middle"><textPath href="#ring-' + id + '" startOffset="50%">' +
           label.replace(/&/g, '&amp;') + '</textPath></text>';
         const owner = target.id ? '' : 'x';
-        ring.innerHTML = '<defs>' + arc(owner + 'gains', outer, -112.5, true) + arc(owner + 'jobs', outer, 0, true) +
+        ring.innerHTML = '<defs>' + arc(owner + 'gains', outer, -120, true) + arc(owner + 'jobs', outer, 0, true) +
           arc(owner + 'pains', lower, 130, false) + '</defs>' +
           onArc(owner + 'gains', names.gains) + onArc(owner + 'jobs', names.jobs) + onArc(owner + 'pains', names.pains);
       }
     }
   }
+
+  function setLabelStyle(value) {
+    labelStyle = value === 'inside' ? 'inside' : 'outside';
+    try { localStorage.setItem(labelStyleKey, labelStyle); } catch {}
+    for (const button of $$('.label-switch button')) button.setAttribute('aria-pressed', String(button.dataset.labels === labelStyle));
+    drawEdgeLabels(board);
+  }
+
+  for (const button of $$('.label-switch button')) button.addEventListener('click', () => setLabelStyle(button.dataset.labels));
+  for (const button of $$('.label-switch button')) button.setAttribute('aria-pressed', String(button.dataset.labels === labelStyle));
 
   function adjustBoard(target, startingSize) {
     let size = Math.ceil(startingSize);
@@ -3026,6 +3073,7 @@
     const turn = Math.atan2(matrix.b, matrix.a);
     context.font = style.fontWeight + ' ' + (parseFloat(style.fontSize) * scale) + 'px ' + style.fontFamily;
     context.fillStyle = style.fill;
+    context.globalAlpha = parseFloat(style.opacity) || 1;
     context.textAlign = 'left';
     context.textBaseline = 'alphabetic';
     if ('letterSpacing' in context) context.letterSpacing = '0px';
@@ -3042,6 +3090,7 @@
       context.fillText(character, 0, 0);
       context.restore();
     }
+    context.globalAlpha = 1;
   }
 
   function relativeRect(rect, origin) {
@@ -3196,6 +3245,7 @@
       }
       if (sheet.classList.contains('planner-export')) paintPlannerPanel(context, sheet, rect);
       for (const art of $$('.diagram-art, .fit-arrow, .wbs-links', sheet)) await paintArt(context, art, rect);
+      for (const label of $$('.edge-ring.inside text', sheet)) paintRingText(context, label, rect);
       for (const shape of $$('.note, .wbs-cell, .planner-period', sheet)) paintShape(context, shape, rect);
       const text = '.sheet-app-name, .sheet-title, .diagram-title span, .editable, .attribution, .wbs-code,' +
         ' .planner-row:first-child .planner-meta, .planner-tick, .planner-label, .planner-dates';
@@ -3216,7 +3266,7 @@
         context.restore();
       }
       paintBullets(context, sheet, rect);
-      for (const label of $$('.edge-ring text', sheet)) paintRingText(context, label, rect);
+      for (const label of $$('.edge-ring:not(.inside) text', sheet)) paintRingText(context, label, rect);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Image unavailable');
       await download(blob, fileName('.png', tool));
